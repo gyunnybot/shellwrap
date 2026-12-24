@@ -31,3 +31,16 @@
 - 새 기능에는 테스트를 함께 작성한다.
 - 서버는 원본 명령어 기록이나 비밀 정보를 로그로 남기지 않는다.
 - 비밀번호, 접속 정보는 코드나 설정 파일에 직접 쓰지 않고 환경 변수로 받는다.
+
+## Hook과 Skill
+
+### Hook (자동 실행)
+- **수정 후 자동 검사**: `server/*.java` 파일 수정 시 컴파일 검사
+- **위험 명령 차단**: `rm -rf /`, `git push --force`, `git reset --hard`, SQL DROP/TRUNCATE, `docker rm shellwrap-mysql` 차단
+- **비밀 정보 유출 방지**: `git commit` 시 API 키, 비밀번호 패턴, `.env` 파일 검사
+
+### Skill (수동 호출)
+- `/dev-log`: 오늘 날짜의 개발 일지 작성
+- `/add-card`: 결산 카드 추가/수정 절차
+- `/add-masking-rule`: CLI 마스킹 규칙 추가 절차
+- `/deploy`: 서버 배포 절차
