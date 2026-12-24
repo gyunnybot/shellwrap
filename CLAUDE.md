@@ -5,6 +5,7 @@
 
 @docs/planning.md
 @docs/card.md
+@docs/design.md
 
 ## 저장소 구조
 

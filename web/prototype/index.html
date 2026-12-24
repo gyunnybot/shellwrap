@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ShellWrap - 나의 터미널 결산</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --card-1-bg: #0f172a;
+      --card-1-text: #f8fafc;
+      --card-1-accent: #38bdf8;
+
+      --card-2-bg: #581c87;
+      --card-2-text: #faf5ff;
+      --card-2-accent: #e879f9;
+
+      --card-3-bg: #7c2d12;
+      --card-3-text: #fff7ed;
+      --card-3-accent: #fb923c;
+
+      --card-4-bg: #831843;
+      --card-4-text: #fdf2f8;
+      --card-4-accent: #f472b6;
+
+      --card-5-bg: #134e4a;
+      --card-5-text: #f0fdfa;
+      --card-5-accent: #2dd4bf;
+
+      --card-6-bg: #78350f;
+      --card-6-text: #fffbeb;
+      --card-6-accent: #fbbf24;
+
+      --card-7-bg: #4c1d95;
+      --card-7-text: #f5f3ff;
+      --card-7-accent: #a78bfa;
+
+      --card-8-bg: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+      --card-8-text: #f8fafc;
+      --card-8-accent: #818cf8;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 390px;
+      height: 100vh;
+      max-height: 844px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 430px) {
+      .container {
+        max-width: 100%;
+        max-height: 100vh;
+      }
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 60px 24px 40px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 300ms ease-out, transform 300ms ease-out;
+      transform: translateX(20px);
+    }
+
+    .card.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .card.prev {
+      transform: translateX(-20px);
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      position: absolute;
+      top: 16px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 4px;
+      z-index: 100;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 2px;
+    }
+
+    .progress-segment.completed .progress-fill {
+      width: 100%;
+    }
+
+    .progress-segment.active .progress-fill {
+      animation: fillProgress 5s linear forwards;
+    }
+
+    .progress-segment.active.paused .progress-fill {
+      animation-play-state: paused;
+    }
+
+    @keyframes fillProgress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    /* Tap Areas */
+    .tap-area {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 50;
+    }
+
+    .tap-area.left {
+      left: 0;
+      width: 33.33%;
+    }
+
+    .tap-area.right {
+      right: 0;
+      width: 66.67%;
+    }
+
+    .tap-area:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Typography */
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .big-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .big-text {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .medium-text {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .small-text {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      opacity: 0.8;
+    }
+
+    .prompt::before {
+      content: '$ ';
+      opacity: 0.6;
+    }
+
+    /* Cursor Animation */
+    .cursor {
+      display: inline-block;
+      width: 12px;
+      height: 1.1em;
+      background: currentColor;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Card Specific Styles */
+
+    /* Card 1 - Intro */
+    .card-1 { background: var(--card-1-bg); color: var(--card-1-text); }
+    .card-1 .accent { color: var(--card-1-accent); }
+
+    .terminal-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      margin-bottom: 48px;
+      opacity: 0.7;
+    }
+
+    .card-1 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-1 .period {
+      margin-top: 32px;
+      opacity: 0.7;
+    }
+
+    /* Card 2 - TOP 5 */
+    .card-2 { background: var(--card-2-bg); color: var(--card-2-text); }
+    .card-2 .accent { color: var(--card-2-accent); }
+
+    .card-2 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-2 .top-command {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 18px;
+    }
+
+    .rank-item .rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      width: 24px;
+      opacity: 0.6;
+    }
+
+    .rank-item .name {
+      font-family: 'JetBrains Mono', monospace;
+      flex: 1;
+    }
+
+    .rank-item .count {
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0.8;
+    }
+
+    .rank-item .ratio {
+      opacity: 0.6;
+      font-size: 14px;
+      width: 48px;
+      text-align: right;
+    }
+
+    /* Card 3 - Busiest Time */
+    .card-3 { background: var(--card-3-bg); color: var(--card-3-text); }
+    .card-3 .accent { color: var(--card-3-accent); }
+
+    .card-3 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-3 .time-display {
+      margin: 24px 0 40px;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: 32px repeat(24, 1fr);
+      gap: 2px;
+      font-size: 10px;
+    }
+
+    .heatmap-row {
+      display: contents;
+    }
+
+    .heatmap-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    .heatmap-cell {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .heatmap-cell.level-1 { background: rgba(251, 146, 60, 0.3); }
+    .heatmap-cell.level-2 { background: rgba(251, 146, 60, 0.5); }
+    .heatmap-cell.level-3 { background: rgba(251, 146, 60, 0.7); }
+    .heatmap-cell.level-4 { background: rgba(251, 146, 60, 1); }
+
+    .heatmap-hours {
+      display: grid;
+      grid-template-columns: 32px repeat(24, 1fr);
+      gap: 2px;
+      margin-top: 4px;
+      font-size: 9px;
+      opacity: 0.5;
+    }
+
+    /* Card 4 - Typo */
+    .card-4 { background: var(--card-4-bg); color: var(--card-4-text); }
+    .card-4 .accent { color: var(--card-4-accent); }
+
+    .card-4 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-4 .typo-display {
+      margin: 24px 0;
+    }
+
+    .card-4 .intended {
+      margin-top: 32px;
+      opacity: 0.8;
+    }
+
+    .strikethrough {
+      text-decoration: line-through;
+      text-decoration-color: var(--card-4-accent);
+      text-decoration-thickness: 3px;
+    }
+
+    /* Card 5 - Sequence */
+    .card-5 { background: var(--card-5-bg); color: var(--card-5-text); }
+    .card-5 .accent { color: var(--card-5-accent); }
+
+    .card-5 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .sequence-flow {
+      margin: 32px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sequence-cmd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .sequence-arrow {
+      font-size: 24px;
+      opacity: 0.5;
+    }
+
+    /* Card 6 - Alias */
+    .card-6 { background: var(--card-6-bg); color: var(--card-6-text); }
+    .card-6 .accent { color: var(--card-6-accent); }
+
+    .card-6 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-6 .command-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      margin: 24px 0;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
+    .card-6 .stats {
+      margin: 16px 0 32px;
+    }
+
+    .card-6 .alias-suggestion {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    /* Card 7 - Developer Type */
+    .card-7 { background: var(--card-7-bg); color: var(--card-7-text); }
+    .card-7 .accent { color: var(--card-7-accent); }
+
+    .card-7 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-7 .type-name {
+      margin: 16px 0 32px;
+    }
+
+    .donut-chart {
+      width: 180px;
+      height: 180px;
+      margin: 24px auto;
+      position: relative;
+    }
+
+    .donut-chart svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-chart circle {
+      fill: none;
+      stroke-width: 24;
+    }
+
+    .donut-segment {
+      stroke-linecap: round;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Card 8 - Share */
+    .card-8 { background: var(--card-8-bg); color: var(--card-8-text); }
+    .card-8 .accent { color: var(--card-8-accent); }
+
+    .card-8 .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-8 .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 8px;
+    }
+
+    .card-8 .summary {
+      margin-top: 48px;
+      text-align: left;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      opacity: 0.7;
+    }
+
+    .summary-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    .share-btn {
+      margin-top: 32px;
+      padding: 16px 32px;
+      background: var(--card-8-accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .share-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .share-btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    /* Count up animation */
+    .count-up {
+      display: inline-block;
+    }
+
+    /* Hidden state */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="tap-area left" id="tapLeft"></div>
+    <div class="tap-area right" id="tapRight"></div>
+    <div id="cards"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // 가짜 데이터 (card.md의 필드 이름을 그대로 사용)
+    // URL에 ?notime을 붙이면 실행 시각 관련 값이 비워짐
+    // ============================================
+    const hasTimestamp = !window.location.search.includes('notime');
+
+    const mockData = {
+      // 카드 1: 인트로
+      totalLines: 12480,
+      distinctCommands: 847,
+      firstDate: hasTimestamp ? '2026.03.02' : null,
+      lastDate: hasTimestamp ? '2026.12.20' : null,
+      activeDays: hasTimestamp ? 294 : null,
+
+      // 카드 2: TOP 5
+      top: [
+        { name: 'git', count: 3842, ratio: 31 },
+        { name: 'cd', count: 1205, ratio: 10 },
+        { name: 'npm', count: 892, ratio: 7 },
+        { name: 'docker', count: 654, ratio: 5 },
+        { name: 'code', count: 423, ratio: 3 }
+      ],
+
+      // 카드 3: 가장 바빴던 시간 (실행 시각 필요)
+      busiestWeekday: hasTimestamp ? '화' : null,
+      busiestHour: hasTimestamp ? 23 : null,
+      heatmap: hasTimestamp ? generateMockHeatmap() : null,
+      timedLines: hasTimestamp ? 11200 : 0,
+
+      // 카드 4: 오타
+      typo: 'gti',
+      intended: 'git',
+      typoCount: 87,
+      intendedCount: 3842,
+
+      // 카드 5: 반복
+      sequences: [
+        { commands: ['git add <PATH>', 'git commit', 'git push'], repeatCount: 152 },
+        { commands: ['npm install', 'npm run build'], repeatCount: 89 },
+        { commands: ['docker compose up', 'docker compose logs'], repeatCount: 45 }
+      ],
+
+      // 카드 6: 단축키
+      command: 'docker compose -f <PATH> up -d',
+      count: 214,
+      length: 42,
+      suggestedAlias: 'dcup',
+
+      // 카드 7: 개발자 유형
+      typeName: 'Git 장인형',
+      category: '버전 관리',
+      ratio: 41,
+      categoryShares: [
+        { name: '버전 관리', ratio: 41, color: '#a78bfa' },
+        { name: 'JavaScript', ratio: 23, color: '#fbbf24' },
+        { name: '기타', ratio: 36, color: 'rgba(255,255,255,0.3)' }
+      ]
+    };
+
+    function generateMockHeatmap() {
+      const heatmap = [];
+      for (let day = 0; day < 7; day++) {
+        const row = [];
+        for (let hour = 0; hour < 24; hour++) {
+          // 평일 오후~밤에 더 활발
+          let base = Math.random() * 50;
+          if (day < 5 && hour >= 9 && hour <= 23) base += 50;
+          if (day === 1 && hour === 23) base = 200; // 화요일 23시가 가장 바쁨
+          row.push(Math.floor(base));
+        }
+        heatmap.push(row);
+      }
+      return heatmap;
+    }
+
+    // ============================================
+    // 카드 표시 조건 체크
+    // ============================================
+    function shouldShowCard(cardNum, data) {
+      switch (cardNum) {
+        case 1: return true; // 항상 표시
+        case 2: return true; // 항상 표시
+        case 3: return data.timedLines >= 50; // 실행 시각 50줄 이상
+        case 4: return data.typoCount >= 3;
+        case 5: return data.sequences[0]?.repeatCount >= 5;
+        case 6: return data.count >= 10 && data.length >= 20;
+        case 7: return data.ratio >= 20; // 분류표 명령어 20% 이상
+        case 8: return true; // 항상 표시
+        default: return false;
+      }
+    }
+
+    // ============================================
+    // 카드 렌더링
+    // ============================================
+    function renderCards(data) {
+      const cardsContainer = document.getElementById('cards');
+      const progressBar = document.getElementById('progressBar');
+
+      const allCards = [1, 2, 3, 4, 5, 6, 7, 8];
+      const visibleCards = allCards.filter(num => shouldShowCard(num, data));
+
+      // 진행 막대 렌더링
+      progressBar.innerHTML = visibleCards.map((_, i) => `
+        <div class="progress-segment" data-index="${i}">
+          <div class="progress-fill"></div>
+        </div>
+      `).join('');
+
+      // 카드 렌더링
+      cardsContainer.innerHTML = visibleCards.map((cardNum, i) => {
+        return renderCard(cardNum, data, i === 0);
+      }).join('');
+
+      return visibleCards;
+    }
+
+    function renderCard(cardNum, data, isActive) {
+      const activeClass = isActive ? 'active' : '';
+
+      switch (cardNum) {
+        case 1:
+          return `
+            <div class="card card-1 ${activeClass}" data-card="1">
+              <div class="terminal-line">
+                <span class="prompt">shellwrap analyze</span><span class="cursor"></span>
+              </div>
+              <div class="content">
+                <div class="medium-text">기록에 남은 명령어</div>
+                <div class="big-number accent count-up" data-target="${data.totalLines}">${formatNumber(data.totalLines)}</div>
+                <div class="medium-text">줄을 분석했어요</div>
+                ${data.firstDate ? `
+                  <div class="period small-text">
+                    ${data.firstDate} ~ ${data.lastDate}<br>
+                    ${data.activeDays}일 동안의 기록이에요
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+        case 2:
+          return `
+            <div class="card card-2 ${activeClass}" data-card="2">
+              <div class="content">
+                <div class="top-command">
+                  <div class="medium-text">1위는</div>
+                  <div class="big-text mono accent">${data.top[0].name}</div>
+                  <div class="big-number count-up" data-target="${data.top[0].count}">${formatNumber(data.top[0].count)}</div>
+                  <div class="medium-text">번 입력했어요</div>
+                </div>
+                <div class="rank-list">
+                  ${data.top.slice(1).map((item, i) => `
+                    <div class="rank-item">
+                      <span class="rank">${i + 2}</span>
+                      <span class="name">${item.name}</span>
+                      <span class="count">${formatNumber(item.count)}</span>
+                      <span class="ratio">${item.ratio}%</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 3:
+          return `
+            <div class="card card-3 ${activeClass}" data-card="3">
+              <div class="content">
+                <div class="medium-text">당신의 황금 시간은</div>
+                <div class="time-display">
+                  <div class="big-text accent">${data.busiestWeekday}요일</div>
+                  <div class="big-number">${data.busiestHour}</div>
+                  <div class="medium-text">시</div>
+                </div>
+                ${renderHeatmap(data.heatmap)}
+              </div>
+            </div>
+          `;
+
+        case 4:
+          return `
+            <div class="card card-4 ${activeClass}" data-card="4">
+              <div class="content">
+                <div class="typo-display">
+                  <div class="big-text mono strikethrough">${data.typo}</div>
+                  <div class="medium-text" style="margin-top: 16px">
+                    를 <span class="accent mono count-up" data-target="${data.typoCount}" style="font-size: 32px; font-weight: 700">${data.typoCount}</span>번 입력했어요
+                  </div>
+                </div>
+                <div class="intended">
+                  <div class="small-text">아마</div>
+                  <div class="big-text mono accent" style="font-size: 36px; margin: 8px 0">${data.intended}</div>
+                  <div class="small-text">를 치려던 거겠죠?</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 5:
+          const seq = data.sequences[0];
+          return `
+            <div class="card card-5 ${activeClass}" data-card="5">
+              <div class="content">
+                <div class="medium-text">매번 같은 흐름</div>
+                <div class="sequence-flow">
+                  ${seq.commands.map((cmd, i) => `
+                    <div class="sequence-cmd prompt">${cmd.replace('<PATH>', '...')}</div>
+                    ${i < seq.commands.length - 1 ? '<div class="sequence-arrow">↓</div>' : ''}
+                  `).join('')}
+                </div>
+                <div>
+                  <span class="big-number accent count-up" data-target="${seq.repeatCount}">${seq.repeatCount}</span>
+                  <span class="medium-text">번 반복</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 6:
+          return `
+            <div class="card card-6 ${activeClass}" data-card="6">
+              <div class="content">
+                <div class="medium-text">이 명령어, 너무 길어요</div>
+                <div class="command-display">
+                  <span class="prompt">${data.command}</span>
+                </div>
+                <div class="stats">
+                  <span class="accent mono" style="font-size: 28px; font-weight: 700">${data.count}</span>
+                  <span class="medium-text">번 × </span>
+                  <span class="mono" style="font-size: 28px">${data.length}</span>
+                  <span class="medium-text">글자</span>
+                  <div class="small-text" style="margin-top: 8px">= ${formatNumber(data.count * data.length)}타</div>
+                </div>
+                <div class="alias-suggestion">
+                  <div class="small-text">터미널에 출력된 단축키 설정을 복사하세요</div>
+                  <div class="mono accent" style="font-size: 24px; font-weight: 700; margin-top: 8px">${data.suggestedAlias}</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 7:
+          return `
+            <div class="card card-7 ${activeClass}" data-card="7">
+              <div class="content">
+                <div class="medium-text">당신은</div>
+                <div class="type-name">
+                  <div class="big-text accent">${data.typeName}</div>
+                </div>
+                <div class="small-text">
+                  명령어의 <span class="mono accent" style="font-size: 20px; font-weight: 700">${data.ratio}%</span>가<br>
+                  ${data.category} 관련이에요
+                </div>
+                ${renderDonutChart(data.categoryShares)}
+              </div>
+            </div>
+          `;
+
+        case 8:
+          return `
+            <div class="card card-8 ${activeClass}" data-card="8">
+              <div class="content">
+                <div class="logo">ShellWrap</div>
+                <div class="big-text">나의 터미널 결산</div>
+                <div class="summary">
+                  <div class="summary-row">
+                    <span class="summary-label">분석한 줄</span>
+                    <span class="summary-value">${formatNumber(data.totalLines)}줄</span>
+                  </div>
+                  ${data.firstDate ? `
+                    <div class="summary-row">
+                      <span class="summary-label">기간</span>
+                      <span class="summary-value">${data.firstDate.substring(0, 7)} ~ ${data.lastDate.substring(0, 7)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="summary-row">
+                    <span class="summary-label">TOP 1</span>
+                    <span class="summary-value">${data.top[0].name} (${formatNumber(data.top[0].count)}번)</span>
+                  </div>
+                  ${shouldShowCard(7, data) ? `
+                    <div class="summary-row">
+                      <span class="summary-label">유형</span>
+                      <span class="summary-value">${data.typeName}</span>
+                    </div>
+                  ` : ''}
+                  ${shouldShowCard(5, data) ? `
+                    <div class="summary-row">
+                      <span class="summary-label">반복 패턴</span>
+                      <span class="summary-value">${data.sequences[0].commands.join(' → ').substring(0, 25)}...</span>
+                    </div>
+                  ` : ''}
+                </div>
+                <button class="share-btn" id="shareBtn">이미지로 저장</button>
+              </div>
+            </div>
+          `;
+
+        default:
+          return '';
+      }
+    }
+
+    function renderHeatmap(heatmap) {
+      if (!heatmap) return '';
+
+      const days = ['월', '화', '수', '목', '금', '토', '일'];
+      const maxVal = Math.max(...heatmap.flat());
+
+      const getLevel = (val) => {
+        const ratio = val / maxVal;
+        if (ratio === 0) return 0;
+        if (ratio < 0.25) return 1;
+        if (ratio < 0.5) return 2;
+        if (ratio < 0.75) return 3;
+        return 4;
+      };
+
+      return `
+        <div class="heatmap">
+          ${heatmap.map((row, dayIdx) => `
+            <div class="heatmap-row">
+              <div class="heatmap-label">${days[dayIdx]}</div>
+              ${row.map((val, hourIdx) => `
+                <div class="heatmap-cell level-${getLevel(val)}" title="${days[dayIdx]} ${hourIdx}시: ${val}"></div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+        <div class="heatmap-hours">
+          <div></div>
+          ${Array.from({length: 24}, (_, i) => `<div style="text-align: center">${i % 6 === 0 ? i : ''}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderDonutChart(shares) {
+      const radius = 70;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const segments = shares.map((share, i) => {
+        const dashLength = (share.ratio / 100) * circumference;
+        const segment = `
+          <circle
+            class="donut-segment"
+            cx="90" cy="90" r="${radius}"
+            stroke="${share.color}"
+            stroke-dasharray="${dashLength} ${circumference - dashLength}"
+            stroke-dashoffset="${-offset}"
+          />
+        `;
+        offset += dashLength;
+        return segment;
+      });
+
+      return `
+        <div class="donut-chart">
+          <svg viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="${radius}" stroke="rgba(255,255,255,0.1)" />
+            ${segments.join('')}
+          </svg>
+        </div>
+        <div class="chart-legend">
+          ${shares.map(share => `
+            <div class="legend-item">
+              <div class="legend-dot" style="background: ${share.color}"></div>
+              <span>${share.name} ${share.ratio}%</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function formatNumber(num) {
+      return num.toLocaleString('ko-KR');
+    }
+
+    // ============================================
+    // 카드 네비게이션
+    // ============================================
+    let currentIndex = 0;
+    let visibleCards = [];
+    let autoPlayTimer = null;
+    let isPaused = false;
+    let holdTimer = null;
+
+    function init() {
+      visibleCards = renderCards(mockData);
+      setupNavigation();
+      startAutoPlay();
+      runCountUpAnimations();
+    }
+
+    function setupNavigation() {
+      const tapLeft = document.getElementById('tapLeft');
+      const tapRight = document.getElementById('tapRight');
+
+      tapLeft.addEventListener('click', () => goToCard(currentIndex - 1));
+      tapRight.addEventListener('click', () => goToCard(currentIndex + 1));
+
+      // 길게 누르면 일시 정지
+      document.addEventListener('mousedown', startHold);
+      document.addEventListener('mouseup', endHold);
+      document.addEventListener('touchstart', startHold);
+      document.addEventListener('touchend', endHold);
+
+      // 키보드 네비게이션
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') goToCard(currentIndex - 1);
+        if (e.key === 'ArrowRight') goToCard(currentIndex + 1);
+        if (e.key === ' ') togglePause();
+      });
+
+      // 공유 버튼 (자리만)
+      document.addEventListener('click', (e) => {
+        if (e.target.id === 'shareBtn') {
+          alert('이미지 저장 기능은 추후 구현 예정입니다.');
+        }
+      });
+    }
+
+    function goToCard(index) {
+      if (index < 0 || index >= visibleCards.length) return;
+
+      const cards = document.querySelectorAll('.card');
+      const segments = document.querySelectorAll('.progress-segment');
+
+      // 이전 카드 처리
+      cards[currentIndex]?.classList.remove('active');
+      cards[currentIndex]?.classList.add('prev');
+      segments[currentIndex]?.classList.remove('active');
+      segments[currentIndex]?.classList.add('completed');
+
+      // 뒤로 가는 경우 완료 상태 제거
+      if (index < currentIndex) {
+        for (let i = index; i < visibleCards.length; i++) {
+          segments[i]?.classList.remove('completed');
+        }
+      }
+
+      currentIndex = index;
+
+      // 새 카드 활성화
+      setTimeout(() => {
+        cards.forEach(c => c.classList.remove('prev'));
+        cards[currentIndex]?.classList.add('active');
+        segments[currentIndex]?.classList.add('active');
+        runCountUpAnimations();
+      }, 50);
+
+      // 자동 재생 재시작
+      restartAutoPlay();
+    }
+
+    function startAutoPlay() {
+      if (currentIndex >= visibleCards.length - 1) return; // 마지막 카드면 자동 넘김 없음
+
+      clearTimeout(autoPlayTimer);
+      autoPlayTimer = setTimeout(() => {
+        if (!isPaused) {
+          goToCard(currentIndex + 1);
+        }
+      }, 5000);
+    }
+
+    function restartAutoPlay() {
+      clearTimeout(autoPlayTimer);
+      if (currentIndex < visibleCards.length - 1) {
+        startAutoPlay();
+      }
+    }
+
+    function startHold(e) {
+      holdTimer = setTimeout(() => {
+        isPaused = true;
+        document.querySelectorAll('.progress-segment.active').forEach(seg => {
+          seg.classList.add('paused');
+        });
+      }, 500);
+    }
+
+    function endHold() {
+      clearTimeout(holdTimer);
+      if (isPaused) {
+        isPaused = false;
+        document.querySelectorAll('.progress-segment.paused').forEach(seg => {
+          seg.classList.remove('paused');
+        });
+        restartAutoPlay();
+      }
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      const activeSeg = document.querySelector('.progress-segment.active');
+      if (isPaused) {
+        activeSeg?.classList.add('paused');
+      } else {
+        activeSeg?.classList.remove('paused');
+        restartAutoPlay();
+      }
+    }
+
+    // ============================================
+    // 카운트업 애니메이션
+    // ============================================
+    function runCountUpAnimations() {
+      const activeCard = document.querySelector('.card.active');
+      if (!activeCard) return;
+
+      const countElements = activeCard.querySelectorAll('.count-up');
+      countElements.forEach(el => {
+        const target = parseInt(el.dataset.target);
+        animateCountUp(el, target, 1500);
+      });
+    }
+
+    function animateCountUp(element, target, duration) {
+      const start = 0;
+      const startTime = performance.now();
+
+      function easeOutExpo(t) {
+        return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = easeOutExpo(progress);
+        const current = Math.floor(start + (target - start) * easedProgress);
+        element.textContent = formatNumber(current);
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // 초기화
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
