@@ -718,9 +718,9 @@
                 <span class="prompt">shellwrap analyze</span><span class="cursor"></span>
               </div>
               <div class="content">
-                <div class="medium-text">기록에 남은 명령어</div>
-                <div class="big-number accent count-up" data-target="${data.totalLines}">${formatNumber(data.totalLines)}</div>
-                <div class="medium-text">줄을 분석했어요</div>
+                <div class="medium-text">기록된 명령어</div>
+                <div><span class="big-number accent count-up" data-target="${data.totalLines}">${formatNumber(data.totalLines)}</span> <span class="medium-text">줄</span></div>
+                <div class="medium-text">분석했어요</div>
                 ${data.firstDate ? `
                   <div class="period small-text">
                     ${data.firstDate} ~ ${data.lastDate}<br>
@@ -738,8 +738,8 @@
                 <div class="top-command">
                   <div class="medium-text">1위는</div>
                   <div class="big-text mono accent">${data.top[0].name}</div>
-                  <div class="big-number count-up" data-target="${data.top[0].count}">${formatNumber(data.top[0].count)}</div>
-                  <div class="medium-text">번 입력했어요</div>
+                  <div><span class="big-number count-up" data-target="${data.top[0].count}">${formatNumber(data.top[0].count)}</span><span class="medium-text">번</span></div>
+                  <div class="medium-text">입력했어요</div>
                 </div>
                 <div class="rank-list">
                   ${data.top.slice(1).map((item, i) => `
@@ -759,11 +759,10 @@
           return `
             <div class="card card-3 ${activeClass}" data-card="3">
               <div class="content">
-                <div class="medium-text">당신의 황금 시간은</div>
+                <div class="medium-text">당신의 황금 요일, 시각은</div>
                 <div class="time-display">
                   <div class="big-text accent">${data.busiestWeekday}요일</div>
-                  <div class="big-number">${data.busiestHour}</div>
-                  <div class="medium-text">시</div>
+                  <div><span class="big-number">${data.busiestHour}</span><span class="medium-text">시</span></div>
                 </div>
                 ${renderHeatmap(data.heatmap)}
               </div>
@@ -775,15 +774,14 @@
             <div class="card card-4 ${activeClass}" data-card="4">
               <div class="content">
                 <div class="typo-display">
-                  <div class="big-text mono strikethrough">${data.typo}</div>
+                  <div><span class="big-text mono strikethrough">${data.typo}</span></div>
                   <div class="medium-text" style="margin-top: 16px">
-                    를 <span class="accent mono count-up" data-target="${data.typoCount}" style="font-size: 32px; font-weight: 700">${data.typoCount}</span>번 입력했어요
+                    <span class="accent mono count-up" data-target="${data.typoCount}" style="font-size: 32px; font-weight: 700">${data.typoCount}</span>번 입력했어요
                   </div>
                 </div>
                 <div class="intended">
                   <div class="small-text">아마</div>
-                  <div class="big-text mono accent" style="font-size: 36px; margin: 8px 0">${data.intended}</div>
-                  <div class="small-text">를 치려던 거겠죠?</div>
+                  <div><span class="big-text mono accent" style="font-size: 36px">${data.intended}</span><span class="small-text"> 명령어를 치려던 거겠죠?</span></div>
                 </div>
               </div>
             </div>
