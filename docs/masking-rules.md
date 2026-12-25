@@ -1,0 +1,182 @@
+# 민감 정보 가리기 규칙
+
+CLI가 명령어에서 민감 정보를 찾아 `[MASKED]`로 바꾸는 규칙을 정리한 문서다.
+
+## 설계 원칙
+
+1. **놓치는 것보다 더 많이 가리기:** 비밀번호가 서버로 전송되는 것보다 일부 정상 값이 가려지는 게 낫다.
+2. **변수 참조는 가리지 않음:** `$PASSWORD`, `${API_KEY}` 같은 변수 참조는 실제 값이 아니므로 유지.
+3. **옵션 이름은 유지:** `--password=[MASKED]`처럼 어떤 옵션인지는 남기고 값만 가림.
+4. **키워드는 단어 경계로 판단:** `KEYBOARD`의 `KEY`는 가리지 않음. `_`로 구분된 `API_KEY`만 가림.
+
+---
+
+## 규칙 1: 알려진 토큰 접두사 (token-prefix)
+
+주요 서비스의 API 키/토큰 형식을 정규식으로 매칭한다.
+
+### 등록된 접두사
+
+| 서비스 | 패턴 | 예시 |
+|--------|------|------|
+| OpenAI | `sk-` + 20자 이상 | `sk-proj-abc123...` |
+| GitHub PAT | `ghp_`, `gho_`, `ghs_`, `ghr_`, `ghu_` + 36자 | `ghp_xxxxxxxxxxxx` |
+| GitHub PAT (new) | `github_pat_` + 22자 | `github_pat_xxxxxxxx` |
+| AWS Access Key | `AKIA` 또는 `ASIA` + 16자 대문자+숫자 | `AKIAIOSFODNN7EXAMPLE` |
+| Slack | `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-` | `xoxb-123-456-abc` |
+| npm | `npm_` + 36자 | `npm_xxxxxxxxxxxx` |
+| PyPI | `pypi-` + 16자 이상 | `pypi-xxxxxxxx` |
+| GitLab PAT | `glpat-` + 20자 | `glpat-xxxxxxxxxxxx` |
+| Google API | `AIza` + 35자 | `AIzaSyxxxxxxxxxx` |
+| Stripe | `sk_live_`, `sk_test_`, `rk_live_` + 24자 | `sk_live_xxxxxxxx` |
+| JWT | `eyJ` + `.`으로 나뉜 3부분 | `eyJhbGc...` |
+
+---
+
+## 규칙 2: 비밀번호 옵션 (password-option)
+
+CLI 옵션으로 전달되는 비밀번호를 가린다.
+
+### 패턴
+
+| 패턴 | 적용 범위 | 예시 |
+|------|-----------|------|
+| `-p` 붙여쓰기 | **mysql 계열에만** (mysql, mysqldump, mysqladmin, mariadb) | `mysql -pSecret123` |
+| `--password=값` | 모든 명령어 | `--password=abc123` |
+| `--password 값` | 모든 명령어 | `--password abc123` |
+| `--token`, `--secret`, `--api-key`, `--auth` | 모든 명령어 | `--token=xxx` |
+| `curl -u user:pass` | curl 명령어 | `curl -u admin:secret` |
+| `Authorization: Bearer/Basic` | HTTP 헤더 | `-H "Authorization: Bearer xxx"` |
+| `sshpass -p 값` | sshpass 명령어 | `sshpass -p mypass ssh` |
+
+### 설계 결정: `-p`는 mysql 계열에만
+
+**이유:** `-p`는 많은 명령어에서 다른 의미로 쓰인다.
+- `docker run -p8080:80` → 포트 매핑
+- `grep -p pattern` → Perl 정규식
+
+mysql 계열 명령어(`mysql`, `mysqldump`, `mysqladmin`, `mariadb`)에서만 `-p`를 비밀번호로 인식한다.
+
+---
+
+## 규칙 3: 환경 변수 대입 (env-assignment)
+
+민감한 이름을 가진 환경 변수에 값을 대입하는 경우를 가린다.
+
+### 민감 키워드 (대소문자 무시)
+
+```
+KEY, TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL, CREDENTIALS, AUTH
+```
+
+### 판단 기준: 단어 경계
+
+키워드가 `_`로 구분된 **독립된 단어**일 때만 가린다.
+
+| 변수명 | 판정 | 이유 |
+|--------|------|------|
+| `API_KEY` | ✅ 가림 | `KEY`가 독립된 단어 |
+| `DB_PASSWORD` | ✅ 가림 | `PASSWORD`가 독립된 단어 |
+| `KEYBOARD` | ❌ 안 가림 | `KEY`가 단어의 일부 |
+| `MONKEY` | ❌ 안 가림 | `KEY`가 단어의 일부 |
+
+### 따옴표 처리
+
+따옴표로 감싼 값도 처리한다:
+```bash
+export API_KEY="sk-abc123"  # 가림
+export API_KEY='sk-abc123'  # 가림
+```
+
+---
+
+## 규칙 4: URL 속 계정 정보 (url-credential)
+
+URL에 포함된 `user:password@` 형태의 인증 정보를 가린다.
+
+### 예시
+
+```
+https://admin:secret123@api.example.com
+mysql://root:password@localhost/db
+```
+
+### 포트와 구분
+
+`:` 뒤가 순수 숫자이고 `@`가 아니라 `/`가 오면 포트로 판단:
+```
+https://example.com:8080/path  # 포트, 가리지 않음
+https://user:8080@example.com  # 비밀번호, 가림 (뒤에 @가 있음)
+```
+
+---
+
+## 규칙 5: 고엔트로피 무작위 문자열 (high-entropy)
+
+API 키나 토큰처럼 보이는 무작위 문자열을 엔트로피 기반으로 탐지한다.
+
+### 조건 (모두 충족해야 함)
+
+| 조건 | 설명 |
+|------|------|
+| 길이 16자 이상 | 짧은 문자열은 제외 |
+| 영문자+숫자 혼합 | 둘 다 포함되어야 함 |
+| `/`, `.` 미포함 | 경로, 도메인, 파일명 제외 |
+| 단어 연결 형태 아님 | `platform-browser-dynamic` 같은 패턴 제외 |
+| 안전 패턴 아님 | git hash, UUID, semver 제외 |
+| 엔트로피 3.5+ | Shannon entropy 기준 |
+
+### 안전 패턴 (가리지 않음)
+
+| 패턴 | 예시 |
+|------|------|
+| git commit hash (40자 hex) | `a1b2c3d4e5...` |
+| sha256 (64자 hex) | `sha256:abc123...` |
+| git short hash (7-8자 hex) | `a1b2c3d` |
+| UUID | `550e8400-e29b-41d4-a716-446655440000` |
+| semver | `v1.2.3`, `1.0.0-beta` |
+
+### 엔트로피란?
+
+Shannon entropy는 문자열의 무작위성을 측정한다.
+- 모든 문자가 다르면 높은 엔트로피
+- 반복되는 패턴이 많으면 낮은 엔트로피
+
+16자 문자열에서 최대 엔트로피는 log₂(16) = 4.0 bits/char.
+기준값 3.5는 약간의 반복을 허용하면서 무작위 토큰을 잡기 위한 값이다.
+
+---
+
+## 측정 결과
+
+테스트 데이터 60개(가려야 하는 34개 + 가리면 안 되는 26개) 기준:
+
+| 지표 | 결과 |
+|------|------|
+| 탐지율 (Detection Rate) | **100%** (34/34) |
+| 오탐률 (False Positive Rate) | **0%** (0/26) |
+
+---
+
+## 기록 읽기 관련 설계 결정
+
+### totalLines 정의
+
+`totalLines`는 **파싱 완료 후** 명령어 수다.
+- 여러 줄 명령어는 합쳐서 1줄로 센다
+- 타임스탬프 줄, 빈 줄은 제외
+
+### zsh metafy 처리
+
+zsh는 128 이상의 바이트를 `0x83` + `(원래 바이트 XOR 0x20)`으로 인코딩한다.
+- 범위 체크 없이 `0x83` 마커만 보고 처리
+- 파일 끝에 `0x83`만 있으면 (다음 바이트 없음) 건너뜀
+
+### 여러 줄 명령어 판단
+
+zsh 확장 히스토리에서 `: 타임스탬프:0;` 패턴이 없는 줄은 이전 명령어의 연속으로 본다.
+```
+: 1700000000:0;echo "hello
+world"
+```
+→ `echo "hello\nworld"` 하나의 명령어
