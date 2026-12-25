@@ -36,7 +36,7 @@
 ## Hook과 Skill
 
 ### Hook (자동 실행)
-- **수정 후 자동 검사**: `server/*.java` 파일 수정 시 컴파일 검사
+- **수정 후 자동 검사**: `server/*.java` 파일 수정 시 컴파일 검사, `cli/*.ts` 파일 수정 시 타입 검사
 - **위험 명령 차단**: `rm -rf /`, `git push --force`, `git reset --hard`, SQL DROP/TRUNCATE, `docker rm shellwrap-mysql` 차단
 - **비밀 정보 유출 방지**: `git commit` 시 API 키, 비밀번호 패턴, `.env` 파일 검사
 
