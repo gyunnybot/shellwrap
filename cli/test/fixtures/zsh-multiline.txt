@@ -1,0 +1,11 @@
+: 1700000000:0;git status
+: 1700000100:0;docker run -d \
+  --name mycontainer \
+  -p 8080:80 \
+  nginx:latest
+: 1700000200:0;echo "hello"
+: 1700000300:0;cat << 'EOF'
+This is a heredoc
+with multiple lines
+EOF
+: 1700000400:0;ls -la

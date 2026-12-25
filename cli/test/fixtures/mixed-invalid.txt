@@ -1,0 +1,5 @@
+: 1700000000:0;git status
+invalid line without format
+: 1700000100:0;npm install
+another invalid
+: 1700000200:0;ls -la

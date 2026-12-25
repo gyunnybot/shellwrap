@@ -1,0 +1,12 @@
+#1700000000
+git status
+#1700000100
+npm install express
+#1700000200
+docker compose up -d
+#1700000300
+echo "multi
+line
+command"
+#1700000400
+ls -la

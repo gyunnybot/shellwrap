@@ -1,0 +1,10 @@
+ls -la
+cd /home/user
+git status
+npm install
+echo "hello world"
+pwd
+mkdir test
+rm -rf node_modules
+cat README.md
+grep -r "pattern" .

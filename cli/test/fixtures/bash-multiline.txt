@@ -1,0 +1,8 @@
+ls -la
+echo "hello" && \
+  echo "world"
+git status
+docker run -d \
+  --name test \
+  nginx
+npm install

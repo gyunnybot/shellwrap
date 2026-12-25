@@ -1,0 +1,6 @@
+ls -la
+#123
+echo "this is a comment command"
+git status
+#99
+npm test
