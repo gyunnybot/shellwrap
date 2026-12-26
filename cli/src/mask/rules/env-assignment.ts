@@ -13,17 +13,16 @@
 
 import type { MaskRule, MaskRuleResult } from '../types.js';
 import { MASKED } from '../types.js';
+import { isSensitiveKeyName } from '../sensitive-key.js';
 
-/** 민감한 키워드 (대소문자 무시) */
-const SENSITIVE_KEYWORDS = ['KEY', 'TOKEN', 'SECRET', 'PASSWORD', 'PASSWD', 'CREDENTIAL', 'CREDENTIALS', 'AUTH'];
-
-/** 키워드가 _로 구분된 단어인지 확인하는 패턴 */
-function containsSensitiveKeyword(varName: string): boolean {
-  const upperName = varName.toUpperCase();
-  const parts = upperName.split('_');
-
-  return parts.some((part) => SENSITIVE_KEYWORDS.includes(part));
-}
+/**
+ * 명시적 화이트리스트: 단어 경계 분리로 못 잡는 환경 변수들 (규칙 A)
+ * - PGPASSWORD: PostgreSQL
+ * - MYSQL_PWD: MySQL (deprecated but still used)
+ * - REDISCLI_AUTH: Redis CLI
+ * - SSHPASS: sshpass 명령어용
+ */
+const EXPLICIT_SENSITIVE_VARS = ['PGPASSWORD', 'MYSQL_PWD', 'REDISCLI_AUTH', 'SSHPASS'];
 
 export const envAssignmentRule: MaskRule = {
   name: 'env-assignment',
@@ -41,7 +40,9 @@ export const envAssignmentRule: MaskRule = {
       const varName = match[1];
       const rawValue = match[2];
 
-      if (!containsSensitiveKeyword(varName)) continue;
+      // 명시적 화이트리스트 또는 민감 키 이름 판단
+      const isExplicitSensitive = EXPLICIT_SENSITIVE_VARS.includes(varName.toUpperCase());
+      if (!isExplicitSensitive && !isSensitiveKeyName(varName)) continue;
 
       // 값에서 따옴표 제거
       let value = rawValue;
@@ -62,8 +63,8 @@ export const envAssignmentRule: MaskRule = {
       });
     }
 
-    // 2. 소문자 키=값 (curl -d 등): password=secret, token=xxx, api_key=xxx
-    const lowerKeyPattern = /\b(password|passwd|token|secret|api_key|apikey|auth)=([^\s&"']+)/gi;
+    // 2. 소문자 키=값 (curl -d 등): password=secret, token=xxx, api_key=xxx, client_secret=xxx
+    const lowerKeyPattern = /\b(password|passwd|token|secret|api_key|apikey|auth|client_secret)=([^\s&"']+)/gi;
     while ((match = lowerKeyPattern.exec(command)) !== null) {
       const key = match[1];
       const value = match[2];

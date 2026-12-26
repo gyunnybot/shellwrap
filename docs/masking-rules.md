@@ -48,8 +48,27 @@ CLI 옵션으로 전달되는 비밀번호를 가린다.
 | `--password 값` | 모든 명령어 | `--password abc123` |
 | `--token`, `--secret`, `--api-key`, `--auth` | 모든 명령어 | `--token=xxx` |
 | `curl -u user:pass` | curl 명령어 | `curl -u admin:secret` |
+| `http/https -a user:pass` | HTTPie 명령어 | `http -a user:secret api.example.com` |
 | `Authorization: Bearer/Basic` | HTTP 헤더 | `-H "Authorization: Bearer xxx"` |
 | `sshpass -p 값` | sshpass 명령어 | `sshpass -p mypass ssh` |
+| `redis-cli -a`, `--pass` | redis-cli 명령어 | `redis-cli -a MyRedisPassword` |
+| `mongo -p`, `cqlsh -p` | MongoDB, Cassandra | `mongo -p MongoPassword` |
+| `docker/podman login -p` | 컨테이너 로그인 | `docker login -p password` |
+| `az login -p` | Azure CLI | `az login -p AzurePassword` |
+| `openssl -passin/-passout pass:` | OpenSSL 암호화 | `openssl enc -pass pass:secret` |
+| `gpg --passphrase` | GPG 암호화 | `gpg --passphrase secret -c file` |
+| `htpasswd -b user pass` | Apache htpasswd | `htpasswd -b file user password` |
+| `keytool/jarsigner -storepass/-keypass` | Java 키스토어 | `keytool -storepass secret` |
+| `ssh-keygen -N/-P` | SSH 키 암호 | `ssh-keygen -N newpass` |
+| `sqlplus user/pass@db` | Oracle SQL*Plus | `sqlplus scott/tiger@orcl` |
+| `kubectl --from-literal=민감키=값` | Kubernetes | `--from-literal=password=secret` |
+| `helm --set 민감키=값` | Helm | `--set secrets.password=secret` |
+| `aws configure set aws_secret_access_key` | AWS CLI | `aws configure set aws_secret_access_key xxx` |
+| `mvn -D민감키=값` | Maven | `mvn -Dpassword=secret` |
+| `gradle -P민감키=값` | Gradle | `gradle -PnexusPassword=secret` |
+| `poetry/composer config http-basic.* user pass` | 패키지 매니저 | `poetry config http-basic.pypi user pass` |
+| `nuget setapikey` | NuGet | `nuget setapikey xxx` |
+| `ansible_ssh_pass=`, `ansible_become_pass=` | Ansible | `--extra-vars "ansible_ssh_pass=xxx"` |
 
 ### 설계 결정: `-p`는 mysql 계열에만
 
@@ -70,7 +89,26 @@ mysql 계열 명령어(`mysql`, `mysqldump`, `mysqladmin`, `mariadb`)에서만 `
 ### 민감 키워드 (대소문자 무시)
 
 ```
-KEY, TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL, CREDENTIALS, AUTH
+KEY, TOKEN, SECRET, PASSWORD, PASSWD, PASS, CREDENTIAL, CREDENTIALS, AUTH
+```
+
+단어 경계(`.`, `_`, `-`, camelCase)로 분리한 뒤 위 키워드와 일치하는 단어가 있으면 민감 키로 판단한다. `api` + `key`가 연속해서 나와도 민감 키로 판단한다.
+
+### 명시적 화이트리스트
+
+단어 경계 분리로 못 잡는 환경 변수를 명시적으로 화이트리스트에 넣는다:
+
+| 환경 변수 | 용도 |
+|-----------|------|
+| `PGPASSWORD` | PostgreSQL 비밀번호 |
+| `MYSQL_PWD` | MySQL 비밀번호 (deprecated) |
+| `REDISCLI_AUTH` | Redis CLI 인증 |
+| `SSHPASS` | sshpass 명령어용 |
+
+### 소문자 키=값 패턴 (폼 데이터)
+
+```
+password, passwd, token, secret, api_key, apikey, auth, client_secret
 ```
 
 ### 판단 기준: 단어 경계
@@ -209,14 +247,44 @@ Shannon entropy는 문자열의 무작위성을 측정한다.
 | 단계 | 탐지율 (항목) | 오탐률 (줄) | 줄 단위 탐지율 | 커밋 |
 |------|--------------|------------|---------------|------|
 | 개선 전 (기준값) | 67.8% (82/121) | 4.7% (4/85) | 69.6% (80/115) | `dc83ae4` |
-| 버그 수정 후 | 67.8% (82/121) | **0.0%** (0/85) | 69.6% (80/115) | `ea356c9` |
-| 규칙 개선 후 | - | - | - | (2단계 예정) |
+| 버그 수정 후 | 67.8% (82/121) | 0.0% (0/85) | 69.6% (80/115) | `ea356c9` |
+| 규칙 개선 후 | **95.9%** (116/121) | **0.0%** (0/85) | **95.7%** (110/115) | (3일 차) |
 
 #### 버그 수정 내용 (ea356c9)
 
 - `/` 제외 조건: 경로/도메인의 일부인 문자열은 고엔트로피 검사에서 제외
 - 변수 참조 판단: `isVariableReference` 함수로 통합, 따옴표 안 `$VAR`도 처리
 - 적용 대상: mysql `-p`, `--password`, `curl -u`, Authorization 헤더, `sshpass -p`
+
+#### 규칙 개선 내용 (3일 차)
+
+**password-option 규칙 확장:**
+- DB 클라이언트: `redis-cli -a`, `--pass`, `mongo -p`, `cqlsh -p`
+- 클라우드/컨테이너: `az login -p`, `docker/podman login -p`
+- 암호화: `openssl -passin/-passout pass:`, `gpg --passphrase`
+- 인증: `htpasswd -b`, `keytool/jarsigner -storepass/-keypass`, `ssh-keygen -N/-P`
+- Oracle: `sqlplus user/pass@db`
+- Kubernetes: `kubectl --from-literal=민감키=값`, `helm --set 민감키=값`
+- 빌드/패키지: `mvn -D민감키=`, `gradle -P민감키=`, `poetry/composer config`, `nuget setapikey`
+- 기타: `aws configure set aws_secret_access_key`, `ansible_ssh_pass=`, HTTPie `-a`
+
+**env-assignment 규칙 확장:**
+- 명시적 화이트리스트: `PGPASSWORD`, `MYSQL_PWD`, `REDISCLI_AUTH`, `SSHPASS`
+- 소문자 키: `client_secret` 추가
+- 민감 키 판단: `isSensitiveKeyName()` 공통 함수 도입 (`.`, `_`, `-`, camelCase 경계 분리)
+
+---
+
+## 알려진 한계
+
+현재 규칙으로 잡을 수 없거나, 오탐 위험이 높아 의도적으로 제외한 패턴:
+
+| 패턴 | 예시 | 제외 이유 |
+|------|------|-----------|
+| heredoc (`<<<`) | `docker secret create ... <<< 'password'` | 따옴표 안 값을 일반적으로 가리면 오탐 급증 |
+| echo 명령 | `echo -n 'secret' \| base64` | 모든 echo 인자를 가리면 오탐 급증 |
+| gem --otp | `gem push --otp=123456` | OTP는 일회용이고 짧은 숫자여서 오탐 위험 |
+| 일반적인 키 이름 | `--from-literal=key=value` | "key", "value" 같은 일반 단어는 민감하지 않음 |
 
 ---
 

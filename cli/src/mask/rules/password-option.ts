@@ -5,16 +5,76 @@
  * - mysql -pPassword (mysql류 명령에서만)
  * - --password=value, --password value
  * - --token=value, --token value
- * - curl -u user:pass
+ * - curl -u user:pass, http/https -a user:pass
  * - Authorization: Bearer/Basic 헤더
  * - sshpass -p value
+ * - redis-cli -a / mongo -p / cqlsh -p / az login -p
+ * - docker/podman login -p
+ * - openssl -passin/-passout pass:value
+ * - gpg --passphrase value
+ * - htpasswd -b user password
+ * - keytool/jarsigner -storepass/-keypass
+ * - ssh-keygen -N/-P
  */
 
 import type { MaskRule, MaskRuleResult } from '../types.js';
 import { MASKED } from '../types.js';
 
-/** mysql류 명령어 (뒤에 공백 또는 줄 시작) */
+/** mysql류 명령어 */
 const MYSQL_COMMANDS = /(?:^|[\s;|&])(?:mysql|mysqldump|mysqladmin|mariadb)\s/;
+
+/** -p 옵션이 비밀번호를 의미하는 명령어들 (G) */
+const P_PASSWORD_COMMANDS = /(?:^|[\s;|&])(?:redis-cli|mongo|mongosh|cqlsh|login|passwd|chpasswd)\s/;
+
+/** az login 명령어 (별도 처리) */
+const AZ_LOGIN_PATTERN = /(?:^|[\s;|&])az\s+login\s/;
+
+/** docker/podman login 명령어 */
+const CONTAINER_LOGIN_COMMANDS = /(?:^|[\s;|&])(?:docker|podman)\s+login\s/;
+
+/** htpasswd 명령어 */
+const HTPASSWD_PATTERN = /(?:^|[\s;|&])htpasswd\s/;
+
+/** keytool/jarsigner 명령어 */
+const JAVA_KEYSTORE_COMMANDS = /(?:^|[\s;|&])(?:keytool|jarsigner)\s/;
+
+/** ssh-keygen 명령어 */
+const SSH_KEYGEN_PATTERN = /(?:^|[\s;|&])ssh-keygen\s/;
+
+/** HTTPie 명령어 (http/https) */
+const HTTPIE_PATTERN = /(?:^|[\s;|&])https?\s/;
+
+/** sqlplus 명령어 (Oracle) */
+const SQLPLUS_PATTERN = /(?:^|[\s;|&])sqlplus\s/;
+
+/** kubectl 명령어 */
+const KUBECTL_PATTERN = /(?:^|[\s;|&])kubectl\s/;
+
+/** helm 명령어 */
+const HELM_PATTERN = /(?:^|[\s;|&])helm\s/;
+
+/** aws 명령어 */
+const AWS_PATTERN = /(?:^|[\s;|&])aws\s/;
+
+/** Maven 명령어 */
+const MVN_PATTERN = /(?:^|[\s;|&])mvn\s/;
+
+/** Gradle 명령어 */
+const GRADLE_PATTERN = /(?:^|[\s;|&])(?:gradle|\.\/gradlew)\s/;
+
+/** poetry 명령어 */
+const POETRY_PATTERN = /(?:^|[\s;|&])poetry\s/;
+
+/** composer 명령어 */
+const COMPOSER_PATTERN = /(?:^|[\s;|&])composer\s/;
+
+/** nuget 명령어 */
+const NUGET_PATTERN = /(?:^|[\s;|&])nuget\s/;
+
+/** ansible 명령어 */
+const ANSIBLE_PATTERN = /(?:^|[\s;|&])ansible(?:-playbook)?\s/;
+
+import { isSensitiveKeyName } from '../sensitive-key.js';
 
 /**
  * 값이 변수 참조인지 판단
@@ -140,6 +200,273 @@ export const passwordOptionRule: MaskRule = {
         matched: value,
         position: { start, end },
       });
+    }
+
+    // 6. redis-cli -a / mongo -p / cqlsh -p 등 (규칙 G)
+    if (P_PASSWORD_COMMANDS.test(command)) {
+      // redis-cli -a RedisAuthSecret 또는 --pass MyRedisPassword
+      const redisAuthPattern = /\bredis-cli\b.*?(?:-a\s+|--pass\s+)([^\s]+)/g;
+      while ((match = redisAuthPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+
+      // mongo -p MongoAdminPwd, cqlsh -p CassandraPwd
+      const mongoCqlPattern = /\b(?:mongo|mongosh|cqlsh)\b.*?-p\s+([^\s]+)/g;
+      while ((match = mongoCqlPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 7. az login -p (규칙 G)
+    if (AZ_LOGIN_PATTERN.test(command)) {
+      const azPwPattern = /\baz\s+login\b.*?-p\s+([^\s]+)/g;
+      while ((match = azPwPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 8. docker/podman login -p (규칙 G)
+    if (CONTAINER_LOGIN_COMMANDS.test(command)) {
+      const containerPwPattern = /\b(?:docker|podman)\s+login\b.*?-p\s+([^\s]+)/g;
+      while ((match = containerPwPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 9. openssl -passin/-passout pass:value (규칙 B)
+    const opensslPassPattern = /-pass(?:in|out)\s+pass:([^\s]+)/g;
+    while ((match = opensslPassPattern.exec(command)) !== null) {
+      const value = match[1];
+      if (isVariableReference(value)) continue;
+      const start = match.index + match[0].length - value.length;
+      const end = match.index + match[0].length;
+      matches.push({ matched: value, position: { start, end } });
+    }
+
+    // 10. openssl enc -pass pass:value (규칙 B)
+    const opensslEncPassPattern = /-pass\s+pass:([^\s]+)/g;
+    while ((match = opensslEncPassPattern.exec(command)) !== null) {
+      const value = match[1];
+      if (isVariableReference(value)) continue;
+      const start = match.index + match[0].length - value.length;
+      const end = match.index + match[0].length;
+      matches.push({ matched: value, position: { start, end } });
+    }
+
+    // 11. gpg --passphrase value (규칙 B)
+    const gpgPassPattern = /\bgpg\b.*?--passphrase\s+([^\s]+)/g;
+    while ((match = gpgPassPattern.exec(command)) !== null) {
+      const value = match[1];
+      if (isVariableReference(value)) continue;
+      const start = match.index + match[0].length - value.length;
+      const end = match.index + match[0].length;
+      matches.push({ matched: value, position: { start, end } });
+    }
+
+    // 12. htpasswd -b/-cb user password (규칙 C)
+    // htpasswd [-cb] /path/file username password
+    if (HTPASSWD_PATTERN.test(command)) {
+      const htpasswdPattern = /\bhtpasswd\s+(?:-[a-zA-Z]*b[a-zA-Z]*\s+)?([^\s]+)\s+([^\s]+)\s+([^\s]+)/g;
+      while ((match = htpasswdPattern.exec(command)) !== null) {
+        // 마지막 인자가 비밀번호
+        const password = match[3];
+        if (isVariableReference(password)) continue;
+        const start = match.index + match[0].length - password.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: password, position: { start, end } });
+      }
+    }
+
+    // 13. keytool/jarsigner -storepass/-keypass value (규칙 D)
+    if (JAVA_KEYSTORE_COMMANDS.test(command)) {
+      const keystorePassPattern = /-(?:storepass|keypass|srcstorepass|deststorepass)\s+([^\s]+)/g;
+      while ((match = keystorePassPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 14. ssh-keygen -N/-P passphrase (규칙 J)
+    // -N은 new passphrase, -P는 old passphrase
+    if (SSH_KEYGEN_PATTERN.test(command)) {
+      // 각각의 -N, -P 옵션을 개별적으로 찾음
+      const sshKeygenPassPattern = /-([NP])\s+([^\s]+)/g;
+      while ((match = sshKeygenPassPattern.exec(command)) !== null) {
+        const value = match[2];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 15. http/https -a user:pass (HTTPie) (규칙 H)
+    if (HTTPIE_PATTERN.test(command)) {
+      const httpieAuthPattern = /\bhttps?\s+.*?-a\s+([^\s:]+):([^\s]+)/g;
+      while ((match = httpieAuthPattern.exec(command)) !== null) {
+        const pass = match[2];
+        if (isVariableReference(pass)) continue;
+        // user:pass에서 pass 부분만 가림
+        const colonIdx = match[0].lastIndexOf(':');
+        const start = match.index + colonIdx + 1;
+        const end = match.index + match[0].length;
+        matches.push({ matched: pass, position: { start, end } });
+      }
+    }
+
+    // 16. sqlplus user/password@db (규칙 F - Oracle)
+    if (SQLPLUS_PATTERN.test(command)) {
+      // sqlplus scott/tiger@//host:port/db 또는 sqlplus user/pass@TNSNAME
+      const sqlplusPattern = /\bsqlplus\s+([^\s\/]+)\/([^\s@]+)@/g;
+      while ((match = sqlplusPattern.exec(command)) !== null) {
+        const password = match[2];
+        if (isVariableReference(password)) continue;
+        // user/password에서 password 부분만 가림
+        const slashIdx = match[0].lastIndexOf('/');
+        const atIdx = match[0].lastIndexOf('@');
+        const start = match.index + slashIdx + 1;
+        const end = match.index + atIdx;
+        matches.push({ matched: password, position: { start, end } });
+      }
+    }
+
+    // 17. kubectl --from-literal=key=value (규칙 E)
+    if (KUBECTL_PATTERN.test(command)) {
+      const kubectlLiteralPattern = /--from-literal=([^=\s]+)=([^\s]+)/g;
+      while ((match = kubectlLiteralPattern.exec(command)) !== null) {
+        const key = match[1];
+        const value = match[2];
+        // 민감한 키 이름인 경우에만 가림
+        if (!isSensitiveKeyName(key)) continue;
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 18. helm --set key=value (규칙 E)
+    if (HELM_PATTERN.test(command)) {
+      const helmSetPattern = /--set\s+([^=\s]+)=([^\s]+)/g;
+      while ((match = helmSetPattern.exec(command)) !== null) {
+        const key = match[1];
+        const value = match[2];
+        // 민감한 키 이름인 경우에만 가림
+        if (!isSensitiveKeyName(key)) continue;
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 19. aws configure set aws_secret_access_key value (규칙 K)
+    if (AWS_PATTERN.test(command)) {
+      const awsConfigPattern = /\baws\s+configure\s+set\s+(aws_secret_access_key|aws_session_token)\s+([^\s]+)/g;
+      while ((match = awsConfigPattern.exec(command)) !== null) {
+        const value = match[2];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 20. mvn -Dkey=value (규칙 I)
+    if (MVN_PATTERN.test(command)) {
+      const mvnDPattern = /-D([^=\s]+)=([^\s]+)/g;
+      while ((match = mvnDPattern.exec(command)) !== null) {
+        const key = match[1];
+        const value = match[2];
+        // 민감한 키 이름인 경우에만 가림
+        if (!isSensitiveKeyName(key)) continue;
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 21. gradle -Pkey=value (규칙 I)
+    if (GRADLE_PATTERN.test(command)) {
+      const gradlePPattern = /-P([^=\s]+)=([^\s]+)/g;
+      while ((match = gradlePPattern.exec(command)) !== null) {
+        const key = match[1];
+        const value = match[2];
+        // 민감한 키 이름인 경우에만 가림
+        if (!isSensitiveKeyName(key)) continue;
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 22. poetry config http-basic.repo user password (규칙 I)
+    if (POETRY_PATTERN.test(command)) {
+      const poetryConfigPattern = /\bpoetry\s+config\s+http-basic\.[^\s]+\s+[^\s]+\s+([^\s]+)/g;
+      while ((match = poetryConfigPattern.exec(command)) !== null) {
+        const password = match[1];
+        if (isVariableReference(password)) continue;
+        const start = match.index + match[0].length - password.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: password, position: { start, end } });
+      }
+    }
+
+    // 23. composer config http-basic.repo user password (규칙 I)
+    if (COMPOSER_PATTERN.test(command)) {
+      const composerConfigPattern = /\bcomposer\s+config\s+http-basic\.[^\s]+\s+[^\s]+\s+([^\s]+)/g;
+      while ((match = composerConfigPattern.exec(command)) !== null) {
+        const password = match[1];
+        if (isVariableReference(password)) continue;
+        const start = match.index + match[0].length - password.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: password, position: { start, end } });
+      }
+    }
+
+    // 24. nuget setapikey value (규칙 I)
+    if (NUGET_PATTERN.test(command)) {
+      const nugetApiKeyPattern = /\bnuget\s+setapikey\s+([^\s]+)/g;
+      while ((match = nugetApiKeyPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
+    }
+
+    // 25. ansible --extra-vars "ansible_ssh_pass=xxx" (규칙 J)
+    if (ANSIBLE_PATTERN.test(command)) {
+      const ansiblePassPattern = /(?:ansible_ssh_pass|ansible_become_pass)=([^\s"']+)/g;
+      while ((match = ansiblePassPattern.exec(command)) !== null) {
+        const value = match[1];
+        if (isVariableReference(value)) continue;
+        const start = match.index + match[0].length - value.length;
+        const end = match.index + match[0].length;
+        matches.push({ matched: value, position: { start, end } });
+      }
     }
 
     // 뒤에서부터 치환 (중복 제거 및 정렬)
