@@ -11,7 +11,11 @@ export type MockServerMode =
   | 'normal' // 2번 pending 후 completed
   | 'failed' // 2번 pending 후 failed
   | 'slow' // 계속 pending (타임아웃 테스트용)
-  | 'rate-limited'; // 429 반환
+  | 'rate-limited' // 429 반환
+  | 'bad-request' // 400 반환
+  | 'payload-too-large' // 413 반환
+  | 'delete-not-found' // DELETE 시 404 반환
+  | 'delete-forbidden'; // DELETE 시 403 반환
 
 /** 가짜 서버 설정 */
 export interface MockServerConfig {
@@ -26,6 +30,7 @@ export interface MockServer {
   close: () => Promise<void>;
   getCallCount: () => number;
   resetCallCount: () => void;
+  getLastRequestBody: () => string;
 }
 
 /**
@@ -35,6 +40,7 @@ export async function startMockServer(config: MockServerConfig): Promise<MockSer
   const port = config.port || 0; // 0이면 랜덤 포트
   let callCount = 0;
   let statusCallCount = 0;
+  let lastRequestBody = '';
 
   const server = http.createServer((req, res) => {
     callCount++;
@@ -60,6 +66,21 @@ export async function startMockServer(config: MockServerConfig): Promise<MockSer
           res.end(JSON.stringify({ error: 'Too many requests' }));
           return;
         }
+
+        if (config.mode === 'bad-request') {
+          res.writeHead(400);
+          res.end(JSON.stringify({ error: 'Bad request' }));
+          return;
+        }
+
+        if (config.mode === 'payload-too-large') {
+          res.writeHead(413);
+          res.end(JSON.stringify({ error: 'Payload too large' }));
+          return;
+        }
+
+        // 요청 본문을 저장 (테스트에서 검증용)
+        lastRequestBody = body;
 
         statusCallCount = 0; // 상태 조회 카운터 리셋
 
@@ -124,6 +145,18 @@ export async function startMockServer(config: MockServerConfig): Promise<MockSer
 
       // DELETE /api/result/:id
       if (method === 'DELETE' && url.startsWith('/api/result/')) {
+        if (config.mode === 'delete-not-found') {
+          res.writeHead(404);
+          res.end(JSON.stringify({ error: 'Not found' }));
+          return;
+        }
+
+        if (config.mode === 'delete-forbidden') {
+          res.writeHead(403);
+          res.end(JSON.stringify({ error: 'Forbidden' }));
+          return;
+        }
+
         const auth = req.headers.authorization;
 
         if (!auth || !auth.startsWith('Bearer ')) {
@@ -168,6 +201,7 @@ export async function startMockServer(config: MockServerConfig): Promise<MockSer
     port: actualPort!,
     close: () => new Promise((resolve) => server.close(() => resolve())),
     getCallCount: () => callCount,
-    resetCallCount: () => { callCount = 0; statusCallCount = 0; },
+    resetCallCount: () => { callCount = 0; statusCallCount = 0; lastRequestBody = ''; },
+    getLastRequestBody: () => lastRequestBody,
   };
 }
