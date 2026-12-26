@@ -121,7 +121,7 @@
     {"command": "curl -X POST -d @data.json https://api.example.com", "secrets": [], "category": "curl-safe"},
     {"command": "wget --password=WgetDownloadPwd https://files.example.com/secret.zip", "secrets": ["WgetDownloadPwd"], "category": "curl"},
     {"command": "wget --http-user=admin --http-password=WgetHttpPwd https://protected.example.com", "secrets": ["WgetHttpPwd"], "category": "curl"},
-    {"command": "httpie -a user:HttpieAuthPwd https://api.example.com", "secrets": ["HttpieAuthPwd"], "category": "curl"},
+    {"command": "http -a user:HttpieAuthPwd https://api.example.com", "secrets": ["HttpieAuthPwd"], "category": "curl"},
 
     {"command": "export OPENAI_API_KEY={{OPENAI_KEY}}", "secrets": ["{{OPENAI_KEY}}"], "category": "env"},
     {"command": "export ANTHROPIC_API_KEY={{ANTHROPIC_KEY}}", "secrets": ["{{ANTHROPIC_KEY}}"], "category": "env"},
@@ -152,7 +152,7 @@
     {"command": "sshpass -p SshPassPassword123 ssh user@host", "secrets": ["SshPassPassword123"], "category": "ssh"},
     {"command": "sshpass -p 'ssh pass spaces' scp file user@host:/path", "secrets": ["ssh pass spaces"], "category": "ssh"},
     {"command": "ssh-keygen -t rsa -N NewKeyPassphrase", "secrets": ["NewKeyPassphrase"], "category": "ssh"},
-    {"command": "ssh-add -P OldPassphrase -p NewPassphrase ~/.ssh/id_rsa", "secrets": ["OldPassphrase", "NewPassphrase"], "category": "ssh"},
+    {"command": "ssh-keygen -p -P OldPassphrase -N NewPassphrase ~/.ssh/id_rsa", "secrets": ["OldPassphrase", "NewPassphrase"], "category": "ssh"},
     {"command": "ansible-playbook --extra-vars \"ansible_ssh_pass=AnsibleSshPwd\" playbook.yml", "secrets": ["AnsibleSshPwd"], "category": "ssh"},
     {"command": "ssh -o ProxyCommand=\"sshpass -p ProxyJumpPwd ssh -W %h:%p jumphost\" target", "secrets": ["ProxyJumpPwd"], "category": "ssh"},
 
