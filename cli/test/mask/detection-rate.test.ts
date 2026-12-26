@@ -29,6 +29,7 @@ const SHOULD_MASK = [
 
   // Rule 2: Password option
   { cmd: () => 'mysql -u root -pMySecretPwd', rule: 'password-option', desc: 'mysql -p' },
+  { cmd: () => 'mysql -p"realpass" database', rule: 'password-option', desc: 'mysql -p quoted' },
   { cmd: () => 'mysqldump -pDumpPass db > bak.sql', rule: 'password-option', desc: 'mysqldump -p' },
   { cmd: () => 'cmd --password=secret123', rule: 'password-option', desc: '--password=' },
   { cmd: () => 'cmd --password "my secret"', rule: 'password-option', desc: '--password "quoted"' },
@@ -68,6 +69,13 @@ const SHOULD_NOT_MASK = [
   { cmd: 'docker run -p8080:80 nginx', desc: 'docker -p port' },
   { cmd: '--password=$DB_PASSWORD', desc: 'password var ref' },
   { cmd: 'pg_dump -p 5432 db', desc: 'pg_dump -p port' },
+  // 변수 참조 (따옴표 포함)
+  { cmd: 'mysql -p"$MYSQL_PASSWORD" database', desc: 'mysql -p quoted var ref' },
+  { cmd: 'mysql -p$MYSQL_PASSWORD database', desc: 'mysql -p var ref' },
+  { cmd: 'curl -H "Authorization: Bearer $TOKEN" https://api.example.com', desc: 'Auth Bearer var ref' },
+  { cmd: 'curl -H "Authorization: Bearer ${TOKEN}" https://api.example.com', desc: 'Auth Bearer ${} var ref' },
+  { cmd: '--password="$PW"', desc: '--password quoted var ref' },
+  { cmd: 'curl -u admin:$PW https://example.com', desc: 'curl -u var ref' },
 
   // Rule 3 safe
   { cmd: 'export KEYBOARD_LAYOUT=us', desc: 'KEYBOARD not KEY' },

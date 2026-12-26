@@ -34,6 +34,13 @@ export const highEntropyRule: MaskRule = {
       const start = match.index;
       const end = start + candidate.length;
 
+      // 경로나 도메인의 일부면 건너뜀 (앞뒤에 / 또는 . 있음)
+      const before = start > 0 ? command[start - 1] : '';
+      const after = end < command.length ? command[end] : '';
+      if (before === '/' || after === '/' || before === '.' || after === '.') {
+        continue;
+      }
+
       // 고엔트로피 문자열인지 확인
       if (isHighEntropyString(candidate)) {
         matches.push({

@@ -16,6 +16,23 @@ import { MASKED } from '../types.js';
 /** mysql류 명령어 (뒤에 공백 또는 줄 시작) */
 const MYSQL_COMMANDS = /(?:^|[\s;|&])(?:mysql|mysqldump|mysqladmin|mariadb)\s/;
 
+/**
+ * 값이 변수 참조인지 판단
+ * 앞뒤 따옴표를 벗긴 뒤 $VAR 또는 ${VAR} 형태인지 확인
+ */
+function isVariableReference(value: string): boolean {
+  let stripped = value;
+  // 앞뒤 따옴표 벗기기
+  if (
+    (stripped.startsWith('"') && stripped.endsWith('"')) ||
+    (stripped.startsWith("'") && stripped.endsWith("'"))
+  ) {
+    stripped = stripped.slice(1, -1);
+  }
+  // $VAR 또는 ${VAR} 형태인지 확인
+  return /^\$\{?[A-Za-z_]/.test(stripped);
+}
+
 export const passwordOptionRule: MaskRule = {
   name: 'password-option',
   description: '비밀번호 옵션 (--password, -p, curl -u, Authorization)',
@@ -35,6 +52,9 @@ export const passwordOptionRule: MaskRule = {
         const start = match.index;
         const end = start + fullMatch.length;
 
+        // 값이 변수 참조면 건너뜀
+        if (isVariableReference(value)) continue;
+
         matches.push({
           matched: fullMatch,
           position: { start, end },
@@ -53,7 +73,7 @@ export const passwordOptionRule: MaskRule = {
       const value = match[3];
 
       // 값이 변수 참조면 건너뜀
-      if (/^\$\{?[A-Za-z_]/.test(value)) continue;
+      if (isVariableReference(value)) continue;
 
       const start = match.index;
       const end = start + fullMatch.length;
@@ -70,6 +90,9 @@ export const passwordOptionRule: MaskRule = {
       const fullMatch = match[0];
       const user = match[1];
       const pass = match[2];
+
+      // 비밀번호가 변수 참조면 건너뜀
+      if (isVariableReference(pass)) continue;
 
       // user:pass 부분만 가림
       const colonIdx = fullMatch.lastIndexOf(':');
@@ -88,6 +111,10 @@ export const passwordOptionRule: MaskRule = {
     while ((match = authHeaderPattern.exec(command)) !== null) {
       const prefix = match[1];
       const token = match[2];
+
+      // 토큰이 변수 참조면 건너뜀
+      if (isVariableReference(token)) continue;
+
       const start = match.index + prefix.length;
       const end = start + token.length;
 
@@ -102,6 +129,10 @@ export const passwordOptionRule: MaskRule = {
     while ((match = sshpassPattern.exec(command)) !== null) {
       const fullMatch = match[0];
       const value = match[1];
+
+      // 값이 변수 참조면 건너뜀
+      if (isVariableReference(value)) continue;
+
       const start = match.index + fullMatch.length - value.length;
       const end = match.index + fullMatch.length;
 
