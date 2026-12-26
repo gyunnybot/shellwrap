@@ -6,6 +6,9 @@
 @docs/planning.md
 @docs/card.md
 @docs/design.md
+@docs/cli-design.md
+@docs/masking-rules.md
+@docs/api-spec.md
 
 ## 저장소 구조
 

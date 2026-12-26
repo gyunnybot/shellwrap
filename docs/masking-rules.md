@@ -8,6 +8,7 @@ CLI가 명령어에서 민감 정보를 찾아 `[MASKED]`로 바꾸는 규칙을
 2. **변수 참조는 가리지 않음:** `$PASSWORD`, `${API_KEY}` 같은 변수 참조는 실제 값이 아니므로 유지.
 3. **옵션 이름은 유지:** `--password=[MASKED]`처럼 어떤 옵션인지는 남기고 값만 가림.
 4. **키워드는 단어 경계로 판단:** `KEYBOARD`의 `KEY`는 가리지 않음. `_`로 구분된 `API_KEY`만 가림.
+5. **원본 값은 출력하지 않음:** 가리기 전 원래 값(`MaskResult.original`, `MaskMatch.matched`)은 결과 파일, 터미널 출력, 로그에 절대 남기지 않는다.
 
 ---
 
@@ -20,6 +21,7 @@ CLI가 명령어에서 민감 정보를 찾아 `[MASKED]`로 바꾸는 규칙을
 | 서비스 | 패턴 | 예시 |
 |--------|------|------|
 | OpenAI | `sk-` + 20자 이상 | `sk-proj-abc123...` |
+| Anthropic | `sk-ant-api03-` + 40자 이상 | `sk-ant-api03-abc123...` |
 | GitHub PAT | `ghp_`, `gho_`, `ghs_`, `ghr_`, `ghu_` + 36자 | `ghp_xxxxxxxxxxxx` |
 | GitHub PAT (new) | `github_pat_` + 22자 | `github_pat_xxxxxxxx` |
 | AWS Access Key | `AKIA` 또는 `ASIA` + 16자 대문자+숫자 | `AKIAIOSFODNN7EXAMPLE` |
@@ -52,10 +54,12 @@ CLI 옵션으로 전달되는 비밀번호를 가린다.
 ### 설계 결정: `-p`는 mysql 계열에만
 
 **이유:** `-p`는 많은 명령어에서 다른 의미로 쓰인다.
-- `docker run -p8080:80` → 포트 매핑
-- `grep -p pattern` → Perl 정규식
+- `mkdir -p dir` → 부모 디렉토리 생성
+- `ssh -p 2222 host` → 포트 번호
+- `pg_dump -p 5432 db` → 포트 번호
+- `docker run -p8080:80 nginx` → 포트 매핑
 
-mysql 계열 명령어(`mysql`, `mysqldump`, `mysqladmin`, `mariadb`)에서만 `-p`를 비밀번호로 인식한다.
+mysql 계열 명령어(`mysql`, `mysqldump`, `mysqladmin`, `mariadb`)에서만 `-p` 뒤에 붙은 값을 비밀번호로 인식한다.
 
 ---
 
@@ -87,6 +91,29 @@ KEY, TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL, CREDENTIALS, AUTH
 export API_KEY="sk-abc123"  # 가림
 export API_KEY='sk-abc123'  # 가림
 ```
+
+### 소문자 키=값 패턴
+
+폼 데이터나 쿼리 문자열에서 쓰이는 소문자 키도 가린다.
+
+| 패턴 | 예시 | 결과 |
+|------|------|------|
+| `password=값` | `curl -d "password=secret"` | `password=[MASKED]` |
+| `token=값` | `curl -d "token=abc123"` | `token=[MASKED]` |
+| `secret=값` | `curl -d "secret=xyz"` | `secret=[MASKED]` |
+| `api_key=값` | `curl -d "api_key=key123"` | `api_key=[MASKED]` |
+
+값은 공백, `&`, 따옴표에서 끝난다.
+
+### YAML 형식
+
+`키: 값` 형태도 가린다. 단, 값이 변수 참조이면 가리지 않는다.
+
+| 명령어 | 결과 | 이유 |
+|--------|------|------|
+| `password: hunter2` | `password: [MASKED]` | 실제 값 |
+| `password: ${DB_PASSWORD}` | (그대로) | 변수 참조 |
+| `token: $TOKEN` | (그대로) | 변수 참조 |
 
 ---
 
@@ -147,7 +174,7 @@ Shannon entropy는 문자열의 무작위성을 측정한다.
 
 ---
 
-## 측정 결과
+## 초안 측정 결과 (2일 차)
 
 테스트 데이터 60개(가려야 하는 34개 + 가리면 안 되는 26개) 기준:
 
@@ -156,27 +183,4 @@ Shannon entropy는 문자열의 무작위성을 측정한다.
 | 탐지율 (Detection Rate) | **100%** (34/34) |
 | 오탐률 (False Positive Rate) | **0%** (0/26) |
 
----
-
-## 기록 읽기 관련 설계 결정
-
-### totalLines 정의
-
-`totalLines`는 **파싱 완료 후** 명령어 수다.
-- 여러 줄 명령어는 합쳐서 1줄로 센다
-- 타임스탬프 줄, 빈 줄은 제외
-
-### zsh metafy 처리
-
-zsh는 128 이상의 바이트를 `0x83` + `(원래 바이트 XOR 0x20)`으로 인코딩한다.
-- 범위 체크 없이 `0x83` 마커만 보고 처리
-- 파일 끝에 `0x83`만 있으면 (다음 바이트 없음) 건너뜀
-
-### 여러 줄 명령어 판단
-
-zsh 확장 히스토리에서 `: 타임스탬프:0;` 패턴이 없는 줄은 이전 명령어의 연속으로 본다.
-```
-: 1700000000:0;echo "hello
-world"
-```
-→ `echo "hello\nworld"` 하나의 명령어
+> **주의:** 이 테스트 데이터는 규칙과 함께 만든 것이라 최종 지표가 아니다. 3일 차에 별도로 준비한 200줄 테스트 데이터로 다시 측정한다.

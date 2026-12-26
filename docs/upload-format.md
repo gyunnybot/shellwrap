@@ -16,6 +16,12 @@ CLI가 서버로 보내는 데이터 형식. `shellwrap scan` 명령의 결과 �
 | `summary.maskedByRule` | `Record<string, number>` | 규칙별 가린 항목 수 |
 | `commands[].normalized` | `string` | 정규화된 명령어 |
 | `commands[].timestamp` | `number` \| `null` | 실행 시각 (Unix timestamp, 없으면 null) |
+| `notInstalledCommands` | `string[]` | 사용자 컴퓨터에 설치되지 않은 명령어 이름 목록 (CLI가 `command -v`로 확인). 오타 카드 판단에 사용 |
+| `alias` | `object` \| `null` | 단축키 카드 후보 (`docs/card.md` 카드 6). 후보가 없으면 `null` |
+| `alias.command` | `string` | 정규화된 긴 명령어 |
+| `alias.count` | `number` | 기록에 남은 횟수 |
+| `alias.length` | `number` | 원래 명령어의 글자 수 |
+| `alias.suggestedAlias` | `string` | 추천 단축키 이름 |
 
 ## 예시
 
@@ -46,7 +52,14 @@ CLI가 서버로 보내는 데이터 형식. `shellwrap scan` 명령의 결과 �
       "normalized": "npm install",
       "timestamp": 1735000060
     }
-  ]
+  ],
+  "notInstalledCommands": ["gti", "dokcer"],
+  "alias": {
+    "command": "docker compose -f <PATH> up -d",
+    "count": 214,
+    "length": 42,
+    "suggestedAlias": "dcup"
+  }
 }
 ```
 
