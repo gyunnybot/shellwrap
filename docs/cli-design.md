@@ -170,3 +170,74 @@ sudo -u www npm install
 1. **glob 토큰:** `{ op: 'glob', pattern: '*.js' }` 형태로 반환됨. 연산자 판단(`isOperator`)보다 먼저 체크
 2. **주석:** `{ comment: '...' }` 형태로 반환됨. 무시
 3. **연산자:** `{ op: '|' }` 형태로 반환됨. 파이프라인, 리다이렉션 처리
+
+---
+
+## 명령어 설치 여부 확인
+
+오타 카드(카드 4)에서 "설치되지 않은 명령어"를 찾기 위해 사용한다. 단축키 카드(카드 6)에서 단축키 이름이 기존 명령어와 겹치는지 확인할 때도 재사용한다.
+
+### 보안 모델
+
+**셸 실행 없이 파일 시스템만 확인한다.**
+
+```typescript
+// ❌ 위험: 셸 명령 삽입 가능 (사용자 히스토리에서 온 값)
+exec(`command -v ${commandName}`);
+
+// ✅ 안전: 파일 시스템 직접 확인
+fs.access(path.join(dir, commandName), fs.constants.X_OK);
+```
+
+### 확인 순서
+
+```
+1. 이름에 / 포함 → 확인 대상 제외 (경로 형태)
+2. 플레이스홀더 (<PATH> 등) → 확인 대상 제외
+3. 셸 내장 명령/예약어 → 설치됨
+4. PATH 디렉토리의 실행 파일 → 설치됨
+5. 그 외 → 설치 안 됨
+```
+
+### 성능 최적화
+
+명령어마다 PATH를 탐색하지 않고, PATH 디렉토리별로 한 번씩 `readdir`하여 "설치된 실행 파일 집합"을 미리 구축한다.
+
+```typescript
+// 1. PATH의 모든 디렉토리에서 실행 파일 목록 수집 (1회)
+const installedExecutables = await collectInstalledExecutables();
+
+// 2. 집합으로 O(1) 확인
+installedExecutables.has(commandName);
+```
+
+### 실행 파일 판단 조건
+
+- 일반 파일 또는 심볼릭 링크 (디렉토리 제외)
+- 실행 권한 (`fs.constants.X_OK`)
+
+### 셸 내장 명령/예약어
+
+bash 또는 zsh의 내장 명령과 예약어 (합집합):
+- 공통: `cd`, `echo`, `export`, `source`, `alias`, `history`, `exit` 등
+- 예약어: `if`, `then`, `else`, `fi`, `for`, `while`, `do`, `done`, `case`, `esac` 등
+- zsh: `whence`, `where`, `functions`, `rehash`, `bindkey`, `zle`, `compdef` 등
+- bash: `help`, `bind`, `logout`, `caller`
+
+전체 목록은 `cli/src/system/shell-builtins.ts` 참조.
+
+### 알려진 한계
+
+**별칭(alias)과 셸 함수는 확인 불가**
+
+PATH 확인으로는 사용자의 별칭과 셸 함수를 찾을 수 없다. 다음은 "설치되지 않음"으로 분류된다:
+
+| 종류 | 예시 |
+|------|------|
+| oh-my-zsh 기본 별칭 | `gst` (git status), `gco` (git checkout), `ll` (ls -l) |
+| 사용자 정의 별칭 | `alias k='kubectl'`, `alias dc='docker-compose'` |
+| 셸 함수로 동작하는 도구 | `nvm`, `conda`, `rvm`, `pyenv`, `rbenv` |
+
+**완화 방법:**
+
+오타 판단 시 "원래 명령어가 오타보다 10배 이상 많이 쓰임" 조건으로 필터링한다. 자주 쓰는 별칭은 오타보다 훨씬 많이 사용되므로 대부분 걸러진다.
