@@ -1,5 +1,6 @@
 import { Command } from 'commander';
 import { scanCommand } from './commands/scan.js';
+import { uploadCommand } from './commands/upload.js';
 
 const VERSION = '0.1.0';
 
@@ -11,5 +12,6 @@ program
   .version(VERSION, '-v, --version', 'Show version number');
 
 program.addCommand(scanCommand);
+program.addCommand(uploadCommand);
 
 program.parse();
