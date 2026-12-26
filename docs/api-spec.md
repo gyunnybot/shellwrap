@@ -336,11 +336,13 @@ SHELLWRAP_API_URL=http://localhost:3000 shellwrap upload
 
 CLI는 업로드 응답의 `id`와 `deleteToken`을 로컬에 저장한다.
 
-경로: `~/.config/shellwrap/results.json`
+**경로:** `~/.config/shellwrap/uploads.json`
+
+**파일 권한:** 600 (본인만 읽기·쓰기)
 
 ```json
 {
-  "results": [
+  "uploads": [
     {
       "id": "a8f3k2x9p1m7n4b6",
       "deleteToken": "dt_7f3a9c2e1b4d8f6a",
@@ -351,6 +353,11 @@ CLI는 업로드 응답의 `id`와 `deleteToken`을 로컬에 저장한다.
 }
 ```
 
+**정리 규칙:**
+- `shellwrap delete <id>` 실행 시 이 파일에서 해당 ID의 `deleteToken`을 찾아 사용
+- 삭제 성공(204) 또는 이미 없음(404) 시 해당 항목을 파일에서 제거
+- `createdAt` 기준 7일 지난 항목은 다음 업로드 시 자동 정리 (서버에서 이미 만료됨)
+
 ---
 
 ## CLI 명령어 정리
@@ -360,7 +367,7 @@ CLI는 업로드 응답의 `id`와 `deleteToken`을 로컬에 저장한다.
 | `shellwrap scan` | 로컬 분석만. 결과 파일(`shellwrap-scan.json`) 저장 |
 | `shellwrap upload` | scan → 업로드 전 확인 화면 → 업로드 → 폴링 |
 | `shellwrap upload --dry-run` | 서버에 보내지 않고 요청 본문 요약만 출력 |
-| `shellwrap delete <id>` | 저장된 삭제 토큰으로 결과 삭제 |
+| `shellwrap delete <id>` | `~/.config/shellwrap/uploads.json`에서 토큰을 찾아 삭제 요청 |
 
 ---
 

@@ -20,8 +20,8 @@ CLI가 명령어에서 민감 정보를 찾아 `[MASKED]`로 바꾸는 규칙을
 
 | 서비스 | 패턴 | 예시 |
 |--------|------|------|
-| OpenAI | `sk-` + 20자 이상 | `sk-proj-abc123...` |
-| Anthropic | `sk-ant-api03-` + 40자 이상 | `sk-ant-api03-abc123...` |
+| OpenAI | `sk-` + 영숫자/`-`/`_` 20자 이상 | `sk-proj-abc123...` |
+| Anthropic | `sk-ant-` + 영숫자/`-`/`_` (위 패턴에 포함) | `sk-ant-api03-...`, `sk-ant-sid01-...` |
 | GitHub PAT | `ghp_`, `gho_`, `ghs_`, `ghr_`, `ghu_` + 36자 | `ghp_xxxxxxxxxxxx` |
 | GitHub PAT (new) | `github_pat_` + 22자 | `github_pat_xxxxxxxx` |
 | AWS Access Key | `AKIA` 또는 `ASIA` + 16자 대문자+숫자 | `AKIAIOSFODNN7EXAMPLE` |
