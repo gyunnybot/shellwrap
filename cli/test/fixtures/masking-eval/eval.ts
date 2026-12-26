@@ -66,7 +66,7 @@ function runEvaluation(): void {
 
   const itemResults: ItemResult[] = [];
   const lineResults: LineResult[] = [];
-  const categoryStats: Record<string, { total: number; withSecrets: number; detected: number; falsePositives: number }> = {};
+  const categoryStats: Record<string, { total: number; withSecrets: number; detected: number; falsePositives: number; totalItems: number; detectedItems: number }> = {};
 
   for (const testCase of data.cases) {
     // 자리 표시자 치환
@@ -114,11 +114,13 @@ function runEvaluation(): void {
     // 범주별 통계
     const cat = testCase.category;
     if (!categoryStats[cat]) {
-      categoryStats[cat] = { total: 0, withSecrets: 0, detected: 0, falsePositives: 0 };
+      categoryStats[cat] = { total: 0, withSecrets: 0, detected: 0, falsePositives: 0, totalItems: 0, detectedItems: 0 };
     }
     categoryStats[cat].total++;
     if (hasSecrets) {
       categoryStats[cat].withSecrets++;
+      categoryStats[cat].totalItems += expandedSecrets.length;
+      categoryStats[cat].detectedItems += detected.filter(d => d).length;
       if (allDetected) categoryStats[cat].detected++;
     } else if (isFalsePositive) {
       categoryStats[cat].falsePositives++;
@@ -161,20 +163,23 @@ function runEvaluation(): void {
 
   // 범주별 결과
   console.log('📂 범주별 결과');
-  console.log('───────────────────────────────────────────────────────────────');
-  console.log('범주                  총줄  비밀줄  탐지    오탐');
-  console.log('───────────────────────────────────────────────────────────────');
+  console.log('────────────────────────────────────────────────────────────────────────────');
+  console.log('범주                  총줄  비밀줄  줄탐지  항목탐지  오탐');
+  console.log('────────────────────────────────────────────────────────────────────────────');
 
   const sortedCategories = Object.keys(categoryStats).sort();
   for (const cat of sortedCategories) {
     const stats = categoryStats[cat];
-    const catDetectionRate = stats.withSecrets > 0
+    const lineDetectionRate = stats.withSecrets > 0
       ? (stats.detected / stats.withSecrets * 100).toFixed(0) + '%'
+      : '-';
+    const itemDetectionRate = stats.totalItems > 0
+      ? (stats.detectedItems / stats.totalItems * 100).toFixed(0) + '%'
       : '-';
     const catFPCount = stats.falsePositives;
 
     console.log(
-      `${cat.padEnd(20)} ${String(stats.total).padStart(4)}  ${String(stats.withSecrets).padStart(6)}  ${catDetectionRate.padStart(5)}  ${String(catFPCount).padStart(5)}`
+      `${cat.padEnd(20)} ${String(stats.total).padStart(4)}  ${String(stats.withSecrets).padStart(6)}  ${lineDetectionRate.padStart(6)}  ${itemDetectionRate.padStart(8)}  ${String(catFPCount).padStart(4)}`
     );
   }
   console.log('');

@@ -96,10 +96,14 @@
     {"command": "gpg --pinentry-mode loopback --passphrase SecretGpgPass -d file.gpg", "secrets": ["SecretGpgPass"], "category": "crypto"},
     {"command": "htpasswd -b /etc/apache2/.htpasswd admin ApacheAdminPwd", "secrets": ["ApacheAdminPwd"], "category": "crypto"},
     {"command": "htpasswd -cb /etc/nginx/.htpasswd user NginxUserPwd!", "secrets": ["NginxUserPwd!"], "category": "crypto"},
+    {"command": "keytool -importkeystore -deststorepass KeystorePwd123 -srcstorepass SrcStorePwd", "secrets": ["KeystorePwd123", "SrcStorePwd"], "category": "crypto"},
+    {"command": "jarsigner -storepass JarStorePwd -keypass JarKeyPwd app.jar mykey", "secrets": ["JarStorePwd", "JarKeyPwd"], "category": "crypto"},
     {"command": "openssl rand -base64 32", "secrets": [], "category": "crypto-safe"},
     {"command": "age -p -o encrypted.age plaintext.txt", "secrets": [], "category": "crypto-safe"},
     {"command": "sops -e --age age1... secrets.yaml", "secrets": [], "category": "crypto-safe"},
     {"command": "ansible-vault encrypt --vault-password-file=pwfile", "secrets": [], "category": "crypto-safe"},
+    {"command": "certbot certonly --standalone -d example.com", "secrets": [], "category": "crypto-safe"},
+    {"command": "ssh-keygen -y -f ~/.ssh/id_rsa > ~/.ssh/id_rsa.pub", "secrets": [], "category": "crypto-safe"},
 
     {"command": "curl -u apiuser:ApiUserPassword123 https://api.example.com/data", "secrets": ["ApiUserPassword123"], "category": "curl"},
     {"command": "curl -u admin:AdminCurlPwd https://internal.api.com", "secrets": ["AdminCurlPwd"], "category": "curl"},
@@ -141,11 +145,16 @@
     {"command": "gem push --key rubygems --otp=123456 mygem.gem", "secrets": ["123456"], "category": "registry"},
     {"command": "nuget setapikey NugetApiKey123 -source https://nuget.example.com", "secrets": ["NugetApiKey123"], "category": "registry"},
     {"command": "cargo login CargoRegistryToken456", "secrets": ["CargoRegistryToken456"], "category": "registry"},
+    {"command": "composer config http-basic.repo.packagist.com user ComposerPwd123", "secrets": ["ComposerPwd123"], "category": "registry"},
+    {"command": "mvn deploy -Dpassword=MavenDeployPwd -Dusername=deployer", "secrets": ["MavenDeployPwd"], "category": "registry"},
+    {"command": "gradle publish -PnexusPassword=GradleNexusPwd", "secrets": ["GradleNexusPwd"], "category": "registry"},
 
     {"command": "sshpass -p SshPassPassword123 ssh user@host", "secrets": ["SshPassPassword123"], "category": "ssh"},
     {"command": "sshpass -p 'ssh pass spaces' scp file user@host:/path", "secrets": ["ssh pass spaces"], "category": "ssh"},
     {"command": "ssh-keygen -t rsa -N NewKeyPassphrase", "secrets": ["NewKeyPassphrase"], "category": "ssh"},
     {"command": "ssh-add -P OldPassphrase -p NewPassphrase ~/.ssh/id_rsa", "secrets": ["OldPassphrase", "NewPassphrase"], "category": "ssh"},
+    {"command": "ansible-playbook --extra-vars \"ansible_ssh_pass=AnsibleSshPwd\" playbook.yml", "secrets": ["AnsibleSshPwd"], "category": "ssh"},
+    {"command": "ssh -o ProxyCommand=\"sshpass -p ProxyJumpPwd ssh -W %h:%p jumphost\" target", "secrets": ["ProxyJumpPwd"], "category": "ssh"},
 
     {"command": "git commit -m \"fix password validation logic\"", "secrets": [], "category": "safe-commit"},
     {"command": "git commit -m \"add token refresh mechanism\"", "secrets": [], "category": "safe-commit"},
@@ -166,6 +175,8 @@
     {"command": "psql -p 5433 -h db.example.com mydb", "secrets": [], "category": "safe-port"},
     {"command": "nc -l -p 8080", "secrets": [], "category": "safe-port"},
     {"command": "socat TCP-LISTEN:9000 TCP:localhost:8000", "secrets": [], "category": "safe-port"},
+    {"command": "scp -P 2222 localfile.txt user@server:/remote/path", "secrets": [], "category": "safe-port"},
+    {"command": "rsync -e \"ssh -p 2222\" source/ user@host:dest/", "secrets": [], "category": "safe-port"},
 
     {"command": "git checkout abc123def456789012345678901234567890abcdef01", "secrets": [], "category": "safe-hash"},
     {"command": "git revert a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0", "secrets": [], "category": "safe-hash"},
@@ -219,6 +230,8 @@
     {"command": "kubectl get secrets", "secrets": [], "category": "safe-misc"},
     {"command": "vault login -method=oidc", "secrets": [], "category": "safe-misc"},
     {"command": "1password signin", "secrets": [], "category": "safe-misc"},
-    {"command": "pass show email/work", "secrets": [], "category": "safe-misc"}
+    {"command": "pass show email/work", "secrets": [], "category": "safe-misc"},
+    {"command": "ssh-copy-id -i ~/.ssh/id_rsa.pub user@host", "secrets": [], "category": "safe-misc"},
+    {"command": "gpg --verify signature.sig document.txt", "secrets": [], "category": "safe-misc"}
   ]
 }
