@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { scanCommand } from './commands/scan.js';
 import { uploadCommand } from './commands/upload.js';
+import { deleteCommand } from './commands/delete.js';
 
 const VERSION = '0.1.0';
 
@@ -13,5 +14,6 @@ program
 
 program.addCommand(scanCommand);
 program.addCommand(uploadCommand);
+program.addCommand(deleteCommand);
 
 program.parse();

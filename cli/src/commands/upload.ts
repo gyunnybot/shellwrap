@@ -14,9 +14,21 @@ import { normalizeCommand, NORMALIZER_VERSION } from '../normalize/index.js';
 import { checkCommands } from '../system/command-checker.js';
 import { calculateAliasSuggestion, getShellConfigInfo } from '../alias/alias-suggestion.js';
 import type { AliasSuggestionResult } from '../alias/alias-suggestion.js';
+import { uploadHistory, getStatus, getApiUrl } from '../api/client.js';
+import { ApiError, NetworkError } from '../api/types.js';
+import { addUpload } from '../storage/uploads.js';
+import { createSpinner } from '../util/spinner.js';
 
 /** 최대 업로드 크기 (10MB) */
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+
+/** 폴링 설정 가져오기 (환경 변수로 덮어쓸 수 있음) */
+function getPollingConfig() {
+  return {
+    interval: parseInt(process.env.SHELLWRAP_POLL_INTERVAL || '2000', 10),
+    maxDuration: parseInt(process.env.SHELLWRAP_POLL_MAX_DURATION || '60000', 10),
+  };
+}
 
 /** API 요청 본문 형식 (api-spec.md 기준) */
 interface UploadRequestBody {
@@ -126,14 +138,9 @@ function printConfirmationScreen(
   console.log('\n📌 결과는 7일 뒤 자동 삭제됩니다.');
   console.log('   shellwrap delete <id> 로 바로 지울 수 있어요.');
 
-  // 단축키 추천 (있으면)
+  // 단축키 추천 미리보기 (있으면)
   if (aliasResult) {
-    const shellConfig = getShellConfigInfo(body.shell);
-    console.log('\n💡 단축키 추천 (업로드 후 터미널에 표시):');
-    console.log(`   ${aliasResult.local.originalCommand}`);
-    console.log(`   → ${aliasResult.payload.suggestedAlias}`);
-    console.log(`   ${aliasResult.local.aliasLine}`);
-    console.log(`   위 줄을 ${shellConfig.file}에 추가하면 됩니다.`);
+    console.log('\n💡 단축키 추천이 있어요 (업로드 완료 후 표시)');
   }
 
   // 샘플 (--show-sample)
@@ -162,6 +169,97 @@ function printDryRunSummary(body: UploadRequestBody, bodySize: number): void {
   console.log(`미설치 명령어 수: ${formatNumber(body.notInstalledCommands.length)}`);
   console.log(`단축키 후보: ${body.alias ? '있음' : '없음'}`);
   console.log('');
+}
+
+/** 단축키 안내 출력 */
+function printAliasInfo(aliasResult: AliasSuggestionResult, shell: ShellType): void {
+  const shellConfig = getShellConfigInfo(shell);
+  console.log('\n───────────────────────────────────────────────');
+  console.log('💡 단축키 추천');
+  console.log('───────────────────────────────────────────────');
+  console.log(`자주 쓰는 명령어: ${aliasResult.local.originalCommand}`);
+  console.log(`추천 단축키: ${aliasResult.payload.suggestedAlias}`);
+  console.log(`\n아래 줄을 ${shellConfig.file}에 추가하세요:\n`);
+  console.log(`  ${aliasResult.local.aliasLine}`);
+  console.log(`\n적용하려면: ${shellConfig.sourceCommand}`);
+  console.log('───────────────────────────────────────────────');
+}
+
+/** API 에러 메시지 변환 */
+function getApiErrorMessage(error: ApiError): string {
+  switch (error.statusCode) {
+    case 400:
+      return '요청 형식이 잘못되었어요. CLI를 최신 버전으로 업데이트해 보세요.';
+    case 413:
+      return '히스토리가 너무 커서 업로드할 수 없어요. 오래된 기록을 정리해 보세요.';
+    case 429:
+      return '요청이 너무 많아요. 잠시 후 다시 시도하세요.';
+    default:
+      return `서버 오류가 발생했어요. (${error.statusCode}: ${error.message})`;
+  }
+}
+
+/** sleep 함수 */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** 폴링 루프 */
+async function pollStatus(
+  id: string,
+  url: string,
+  spinner: ReturnType<typeof createSpinner>
+): Promise<{ status: 'completed' | 'failed' | 'timeout'; error?: string }> {
+  const startTime = Date.now();
+  let pollCount = 0;
+  const pollingConfig = getPollingConfig();
+
+  // Ctrl+C 핸들러 설정
+  let interrupted = false;
+  const sigintHandler = () => {
+    interrupted = true;
+  };
+  process.on('SIGINT', sigintHandler);
+
+  try {
+    while (Date.now() - startTime < pollingConfig.maxDuration) {
+      if (interrupted) {
+        spinner.stop();
+        console.log('\n\n중단되었습니다.');
+        console.log('링크는 계속 유효해요. 나중에 확인하세요:');
+        console.log(`🔗 ${url}`);
+        process.exit(0);
+      }
+
+      try {
+        const status = await getStatus(id);
+        pollCount++;
+
+        if (status.status === 'completed') {
+          return { status: 'completed' };
+        }
+
+        if (status.status === 'failed') {
+          return { status: 'failed', error: status.error };
+        }
+
+        // pending - 계속 대기
+        spinner.update(`분석 중... (${pollCount})`);
+      } catch (error) {
+        // 네트워크 에러는 무시하고 계속 폴링
+        if (!(error instanceof NetworkError)) {
+          throw error;
+        }
+      }
+
+      await sleep(pollingConfig.interval);
+    }
+
+    // 타임아웃
+    return { status: 'timeout' };
+  } finally {
+    process.removeListener('SIGINT', sigintHandler);
+  }
 }
 
 export const uploadCommand = new Command('upload')
@@ -215,7 +313,6 @@ export const uploadCommand = new Command('upload')
 
       // 4. 명령어 설치 여부 확인 (오타 카드용)
       console.log('명령어 확인하는 중...');
-      // 각 명령어의 첫 번째 단어(명령어 이름) 추출
       const commandNames = normalizedCommands.map((cmd) => {
         const firstWord = cmd.normalized.split(/\s+/)[0];
         return firstWord || '';
@@ -224,7 +321,6 @@ export const uploadCommand = new Command('upload')
 
       // 5. 단축키 후보 계산 (카드 6)
       console.log('단축키 후보 찾는 중...');
-      // 히스토리 명령어 이름 집합 (충돌 방지)
       const historyCommandNames = new Set(commandNames.filter((n) => n && !n.includes('/')));
       const maskedCommandStrings = maskResult.results.map((r) => r.masked);
       const normalizedStrings = normalizedCommands.map((c) => c.normalized);
@@ -290,9 +386,60 @@ export const uploadCommand = new Command('upload')
         }
       }
 
-      // 12. 업로드 (6단계에서 구현)
-      console.log('\n⏳ 업로드 기능은 6단계에서 구현됩니다.');
-      console.log('--dry-run 으로 요청 본문을 확인할 수 있습니다.');
+      // 12. 업로드
+      console.log('\n업로드 중...');
+
+      let uploadResponse;
+      try {
+        uploadResponse = await uploadHistory(bodyJson);
+      } catch (error) {
+        if (error instanceof ApiError) {
+          console.error(`\n❌ ${getApiErrorMessage(error)}`);
+          process.exit(1);
+        }
+        if (error instanceof NetworkError) {
+          console.error('\n❌ 서버에 연결할 수 없어요.');
+          console.error(`   서버 주소: ${getApiUrl()}`);
+          console.error('   인터넷 연결을 확인하고 다시 시도하세요.');
+          process.exit(1);
+        }
+        throw error;
+      }
+
+      // 13. 토큰 저장
+      addUpload({
+        id: uploadResponse.id,
+        deleteToken: uploadResponse.deleteToken,
+        url: uploadResponse.url,
+        createdAt: new Date().toISOString(),
+      });
+
+      // 14. 링크 출력
+      console.log(`🔗 ${uploadResponse.url}`);
+
+      // 15. 폴링
+      const spinner = createSpinner();
+      spinner.start('분석 중...');
+
+      const pollResult = await pollStatus(uploadResponse.id, uploadResponse.url, spinner);
+
+      if (pollResult.status === 'completed') {
+        spinner.stop(`🎉 분석 완료! 확인해주세요 → ${uploadResponse.url}`);
+
+        // 단축키 안내
+        if (aliasResult) {
+          printAliasInfo(aliasResult, historyResult.shell);
+        }
+      } else if (pollResult.status === 'failed') {
+        spinner.stop('❌ 분석에 실패했어요.');
+        console.error(`   ${pollResult.error || '알 수 없는 오류'}`);
+        console.error('   잠시 후 다시 시도하세요: shellwrap upload');
+        process.exit(1);
+      } else {
+        // timeout
+        spinner.stop('⏳ 분석이 오래 걸리고 있어요.');
+        console.log(`   잠시 후 링크를 열어 확인하세요 → ${uploadResponse.url}`);
+      }
 
     } catch (error) {
       if (error instanceof HistoryFileNotFoundError) {
