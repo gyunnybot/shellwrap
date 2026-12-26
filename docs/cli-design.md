@@ -158,7 +158,7 @@ sudo -u www npm install
 | 원래 명령어 | 정규화 결과 |
 |-------------|-------------|
 | `git commit -m "fix bug"` | `git commit -m <ARG>` |
-| `docker compose -f docker-compose.dev.yml up -d` | `docker compose -f <ARG> up -d` |
+| `docker compose -f docker-compose.dev.yml up -d` | `docker compose -f <PATH> up -d` |
 | `./gradlew clean bootJar` | `./gradlew clean bootJar` |
 | `ssh -p 2222 user@host` | `ssh -p<ARG> <ARG>` |
 | `cat /etc/hosts \| grep localhost` | `cat <PATH> \| grep <ARG>` |
