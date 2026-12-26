@@ -178,10 +178,10 @@
     {"command": "scp -P 2222 localfile.txt user@server:/remote/path", "secrets": [], "category": "safe-port"},
     {"command": "rsync -e \"ssh -p 2222\" source/ user@host:dest/", "secrets": [], "category": "safe-port"},
 
-    {"command": "git checkout abc123def456789012345678901234567890abcdef01", "secrets": [], "category": "safe-hash"},
+    {"command": "git checkout abc123def456789012345678901234567890abcd", "secrets": [], "category": "safe-hash"},
     {"command": "git revert a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0", "secrets": [], "category": "safe-hash"},
     {"command": "git show 1234567890abcdef1234567890abcdef12345678", "secrets": [], "category": "safe-hash"},
-    {"command": "docker pull nginx@sha256:abc123def456789012345678901234567890abcdef0123456789012345678901234", "secrets": [], "category": "safe-hash"},
+    {"command": "docker pull nginx@sha256:abc123def456789012345678901234567890abcdef01234567890123456789ab", "secrets": [], "category": "safe-hash"},
     {"command": "docker run image@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210", "secrets": [], "category": "safe-hash"},
     {"command": "helm install --set image.tag=550e8400-e29b-41d4-a716-446655440000 myapp ./chart", "secrets": [], "category": "safe-hash"},
     {"command": "kubectl set image deployment/app app=image:a1b2c3d4", "secrets": [], "category": "safe-hash"},
