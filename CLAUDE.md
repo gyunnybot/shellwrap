@@ -9,6 +9,7 @@
 @docs/cli-design.md
 @docs/masking-rules.md
 @docs/api-spec.md
+@docs/server-design.md
 
 ## 저장소 구조
 
