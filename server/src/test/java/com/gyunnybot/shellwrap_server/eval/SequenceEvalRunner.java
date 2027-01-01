@@ -1,5 +1,9 @@
 package com.gyunnybot.shellwrap_server.eval;
 
+import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
+import com.gyunnybot.shellwrap_server.analysis.stats.SequenceCardCalculator;
+import com.gyunnybot.shellwrap_server.analysis.stats.card.SequenceCard;
+import com.gyunnybot.shellwrap_server.analysis.stats.util.SubcommandDictionary;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -7,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.Random;
 
 /**
  * 반복 작업 찾기 평가 실행기.
@@ -134,16 +139,97 @@ public class SequenceEvalRunner {
         } else {
             System.out.println("횟수 정확도: N/A (찾은 것 없음)");
         }
+
+        // 성능 측정
+        runPerformanceTest();
+    }
+
+    private void runPerformanceTest() {
+        System.out.println("\n--- 성능 측정 ---");
+
+        // 10만 줄 테스트 데이터 생성
+        int targetLines = 100_000;
+        List<CommandEntry> testCommands = new ArrayList<>();
+        Random random = new Random(42);
+        long baseTime = 1704067200L;
+
+        // 흔한 명령어 목록
+        String[] commands = {
+            "git add <PATH>", "git commit -m <ARG>", "git push origin <ARG>",
+            "npm install", "npm run build", "npm test",
+            "docker compose up -d", "docker compose logs -f <ARG>",
+            "kubectl get pods", "kubectl describe pod <ARG>", "kubectl logs <ARG>",
+            "ls -la", "cd <PATH>", "cat <PATH>", "grep <ARG> <PATH>"
+        };
+
+        // 패턴 반복 (약 20% 패턴, 80% 잡음)
+        for (int i = 0; i < targetLines; i++) {
+            String cmd;
+            if (random.nextDouble() < 0.2 && i + 2 < targetLines) {
+                // 패턴 삽입
+                int patternStart = random.nextInt(4) * 3;
+                cmd = commands[Math.min(patternStart + (i % 3), commands.length - 1)];
+            } else {
+                cmd = commands[random.nextInt(commands.length)];
+            }
+            testCommands.add(new CommandEntry(cmd, baseTime + i * 10));
+        }
+
+        System.out.printf("테스트 데이터: %,d줄%n", testCommands.size());
+
+        // 워밍업 (JIT 컴파일)
+        SequenceCardCalculator calculator = new SequenceCardCalculator();
+        for (int i = 0; i < 3; i++) {
+            calculator.calculate(testCommands.subList(0, 1000), "UTC");
+        }
+
+        // 실제 측정 (3회 평균)
+        long totalTime = 0;
+        int runs = 3;
+        for (int i = 0; i < runs; i++) {
+            long start = System.nanoTime();
+            calculator.calculate(testCommands, "UTC");
+            long elapsed = System.nanoTime() - start;
+            totalTime += elapsed;
+        }
+
+        double avgMs = totalTime / runs / 1_000_000.0;
+        System.out.printf("분석 시간: %.1fms (3회 평균)%n", avgMs);
+        System.out.printf("처리 속도: %,d줄/초%n", (long)(targetLines / (avgMs / 1000)));
     }
 
     /**
-     * 시퀀스 계산 (TODO: 실제 구현 연결)
+     * 시퀀스 계산
      */
     private List<SequenceResult> calculateSequences(File dataFile) throws IOException {
-        // TODO: SequenceCardCalculator 구현 후 연결
-        // JsonNode data = mapper.readTree(dataFile);
-        // return sequenceCardCalculator.calculate(data);
-        return List.of(); // 빈 결과
+        JsonNode data = mapper.readTree(dataFile);
+
+        // JSON을 CommandEntry 목록으로 변환
+        List<CommandEntry> commands = new ArrayList<>();
+        for (JsonNode cmd : data.get("commands")) {
+            String normalized = cmd.get("normalized").asText();
+            Long timestamp = cmd.has("timestamp") && !cmd.get("timestamp").isNull()
+                    ? cmd.get("timestamp").asLong()
+                    : null;
+            commands.add(new CommandEntry(normalized, timestamp));
+        }
+
+        String timezone = data.has("timezone") ? data.get("timezone").asText() : "UTC";
+
+        // 계산기 호출
+        SequenceCardCalculator calculator = new SequenceCardCalculator();
+        List<SequenceCard> cards = calculator.calculate(commands, timezone);
+
+        if (cards == null || cards.isEmpty()) {
+            return List.of();
+        }
+
+        // SequenceResult로 변환
+        List<SequenceResult> results = new ArrayList<>();
+        for (SequenceCard card : cards) {
+            results.add(new SequenceResult(card.commands(), card.repeatCount()));
+        }
+        return results;
     }
 
     private boolean isMatch(SequenceResult result, JsonNode expectedSequences) {
@@ -163,13 +249,13 @@ public class SequenceEvalRunner {
         if (actual.size() != expected.size()) {
             return false;
         }
-        // 회전 비교
+        // 회전 비교 (compare key로 비교)
         for (int rotation = 0; rotation < expected.size(); rotation++) {
             boolean match = true;
             for (int i = 0; i < expected.size(); i++) {
-                String actualCmd = actual.get(i);
-                String expectedCmd = expected.get((i + rotation) % expected.size());
-                if (!actualCmd.equals(expectedCmd)) {
+                String actualKey = extractCompareKey(actual.get(i));
+                String expectedKey = extractCompareKey(expected.get((i + rotation) % expected.size()));
+                if (!actualKey.equals(expectedKey)) {
                     match = false;
                     break;
                 }
@@ -179,6 +265,13 @@ public class SequenceEvalRunner {
             }
         }
         return false;
+    }
+
+    /**
+     * 비교 키 추출: 명령어 + 서브커맨드만 유지
+     */
+    private String extractCompareKey(String normalized) {
+        return SubcommandDictionary.extractCompareKey(normalized);
     }
 
     private int countFound(List<SequenceResult> results, JsonNode expectedSequences) {
