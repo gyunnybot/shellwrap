@@ -1,8 +1,10 @@
 package com.gyunnybot.shellwrap_server.analysis.controller;
 
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
+import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
 import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
 import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
+import com.gyunnybot.shellwrap_server.analysis.domain.UploadSummary;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
 import com.gyunnybot.shellwrap_server.analysis.service.AnalysisQueueService;
 import com.gyunnybot.shellwrap_server.analysis.support.DeleteTokenGenerator;
@@ -96,7 +98,7 @@ class AnalysisControllerTest {
                     "timezone": "UTC",
                     "normalizerVersion": 1,
                     "summary": {
-                        "totalLines": 50,
+                        "totalLines": 100,
                         "skippedLines": 0,
                         "timedLines": 0,
                         "maskedItems": 0,
@@ -222,6 +224,57 @@ class AnalysisControllerTest {
                         .content(requestBody))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.commands").exists());
+    }
+
+    @Test
+    void upload_insufficientData_returns422() throws Exception {
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Asia/Seoul",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 50,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "ls", "timestamp": null}]
+                }
+                """;
+
+        mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("insufficient_data"))
+                .andExpect(jsonPath("$.totalLines").value(50));
+    }
+
+    @Test
+    void upload_invalidTimezone_returns400() throws Exception {
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Invalid/Timezone",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 100,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "ls", "timestamp": null}]
+                }
+                """;
+
+        mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.timezone").exists());
     }
 
     @Test
@@ -447,7 +500,13 @@ class AnalysisControllerTest {
     }
 
     private Analysis createPendingAnalysis(String id) {
-        UploadData uploadData = new UploadData(null, List.of(), List.of(), null);
+        List<CommandEntry> commands = List.of(
+                new CommandEntry("git status", 1735000000L),
+                new CommandEntry("git commit -m <ARG>", 1735000060L),
+                new CommandEntry("npm install", 1735000120L)
+        );
+        UploadSummary summary = new UploadSummary(100, 0, 3, 0, Map.of());
+        UploadData uploadData = new UploadData(summary, commands, List.of(), null);
         return Analysis.create(id, "hash123", "zsh", "Asia/Seoul", 1, uploadData);
     }
 }

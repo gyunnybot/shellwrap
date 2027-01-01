@@ -2,17 +2,19 @@ package com.gyunnybot.shellwrap_server.analysis.service;
 
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
 import com.gyunnybot.shellwrap_server.analysis.domain.AnalysisStatus;
+import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
 import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
+import com.gyunnybot.shellwrap_server.analysis.domain.UploadSummary;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,14 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class AnalysisQueueFailureTest {
 
-    @TestConfiguration
-    static class FailingProcessorConfig {
-        @Bean
-        @Primary
-        public AnalysisProcessor failingProcessor() {
-            return new FailingAnalysisProcessor();
-        }
-    }
+    @MockitoBean
+    private AnalysisProcessor processor;
 
     @Autowired
     private AnalysisRepository repository;
@@ -38,8 +34,11 @@ class AnalysisQueueFailureTest {
     private AnalysisQueueService queueService;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws AnalysisException {
         repository.deleteAll();
+        // 항상 실패하도록 모킹
+        Mockito.when(processor.process(Mockito.any()))
+                .thenThrow(new AnalysisException("분석 중 오류가 발생했습니다"));
     }
 
     @Test
@@ -77,7 +76,13 @@ class AnalysisQueueFailureTest {
     }
 
     private Analysis createPendingAnalysis(String id) {
-        UploadData uploadData = new UploadData(null, List.of(), List.of(), null);
+        List<CommandEntry> commands = List.of(
+                new CommandEntry("git status", 1735000000L),
+                new CommandEntry("git commit -m <ARG>", 1735000060L),
+                new CommandEntry("npm install", 1735000120L)
+        );
+        UploadSummary summary = new UploadSummary(100, 0, 3, 0, Map.of());
+        UploadData uploadData = new UploadData(summary, commands, List.of(), null);
         return Analysis.create(id, "hash123", "zsh", "Asia/Seoul", 1, uploadData);
     }
 }

@@ -3,9 +3,13 @@ package com.gyunnybot.shellwrap_server.analysis.controller;
 import com.gyunnybot.shellwrap_server.analysis.dto.StatusResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadRequest;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadResponse;
+import com.gyunnybot.shellwrap_server.analysis.exception.InsufficientDataException;
+import com.gyunnybot.shellwrap_server.analysis.exception.InvalidTimezoneException;
 import com.gyunnybot.shellwrap_server.analysis.exception.UnsupportedNormalizerVersionException;
 import com.gyunnybot.shellwrap_server.analysis.service.AnalysisService;
 import jakarta.validation.Valid;
+
+import java.time.ZoneId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,8 +33,21 @@ public class AnalysisController {
 
     @PostMapping("/upload")
     public ResponseEntity<UploadResponse> upload(@Valid @RequestBody UploadRequest request) {
+        // normalizerVersion 검증
         if (!request.isSupportedNormalizerVersion()) {
             throw new UnsupportedNormalizerVersionException(request.normalizerVersion());
+        }
+
+        // timezone 검증 (ZoneId.of()로 확인)
+        try {
+            ZoneId.of(request.timezone());
+        } catch (Exception e) {
+            throw new InvalidTimezoneException(request.timezone());
+        }
+
+        // 최소 줄 수 검증 (100줄 이상)
+        if (request.summary().totalLines() < 100) {
+            throw new InsufficientDataException(request.summary().totalLines());
         }
 
         UploadResponse response = analysisService.upload(request);

@@ -1,7 +1,9 @@
 package com.gyunnybot.shellwrap_server.common.exception;
 
 import com.gyunnybot.shellwrap_server.analysis.exception.AnalysisNotFoundException;
+import com.gyunnybot.shellwrap_server.analysis.exception.InsufficientDataException;
 import com.gyunnybot.shellwrap_server.analysis.exception.InvalidDeleteTokenException;
+import com.gyunnybot.shellwrap_server.analysis.exception.InvalidTimezoneException;
 import com.gyunnybot.shellwrap_server.analysis.exception.UnsupportedNormalizerVersionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,6 +80,35 @@ public class GlobalExceptionHandler {
         body.put("fields", Map.of("normalizerVersion", "지원하는 버전: 1"));
 
         log.warn("지원하지 않는 normalizerVersion: {}", ex.getVersion());
+
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    /**
+     * 데이터 부족 (100줄 미만).
+     * 422 Unprocessable Entity로 응답.
+     */
+    @ExceptionHandler(InsufficientDataException.class)
+    public ResponseEntity<Map<String, Object>> handleInsufficientData(InsufficientDataException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("error", "insufficient_data");
+        body.put("totalLines", ex.getTotalLines());
+
+        log.warn("데이터 부족: {}줄", ex.getTotalLines());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
+    }
+
+    /**
+     * 유효하지 않은 timezone.
+     */
+    @ExceptionHandler(InvalidTimezoneException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidTimezone(InvalidTimezoneException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("error", "유효하지 않은 timezone입니다");
+        body.put("fields", Map.of("timezone", ex.getMessage()));
+
+        log.warn("유효하지 않은 timezone");
 
         return ResponseEntity.badRequest().body(body);
     }

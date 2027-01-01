@@ -2,8 +2,10 @@ package com.gyunnybot.shellwrap_server.analysis.service;
 
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
 import com.gyunnybot.shellwrap_server.analysis.domain.AnalysisStatus;
+import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
 import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
 import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
+import com.gyunnybot.shellwrap_server.analysis.domain.UploadSummary;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -124,7 +126,14 @@ class AnalysisQueueServiceTest {
     }
 
     private Analysis createPendingAnalysis(String id) {
-        UploadData uploadData = new UploadData(null, List.of(), List.of(), null);
+        // 테스트용 명령어 데이터 (최소 요구사항 충족)
+        List<CommandEntry> commands = List.of(
+                new CommandEntry("git status", 1735000000L),
+                new CommandEntry("git commit -m <ARG>", 1735000060L),
+                new CommandEntry("npm install", 1735000120L)
+        );
+        UploadSummary summary = new UploadSummary(100, 0, 3, 0, Map.of());
+        UploadData uploadData = new UploadData(summary, commands, List.of(), null);
         return Analysis.create(id, "hash123", "zsh", "Asia/Seoul", 1, uploadData);
     }
 }
