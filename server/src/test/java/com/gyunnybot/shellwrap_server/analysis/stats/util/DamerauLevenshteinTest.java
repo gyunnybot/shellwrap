@@ -104,4 +104,72 @@ class DamerauLevenshteinTest {
         assertThat(DamerauLevenshtein.isTypo("cat", "git")).isFalse();
         assertThat(DamerauLevenshtein.isTypo("ls", "cd")).isFalse();
     }
+
+    @Test
+    void isTypo_ndoeToNode_4chars_distance1() {
+        // ndoe → node: 4글자, 거리 1 (transposition)
+        assertThat(DamerauLevenshtein.isTypo("ndoe", "node")).isTrue();
+        assertThat(DamerauLevenshtein.distance("ndoe", "node")).isEqualTo(1);
+    }
+
+    @Test
+    void isTypo_slToLs_2chars_distance1() {
+        // sl → ls: 2글자, 거리 1 (transposition)
+        assertThat(DamerauLevenshtein.isTypo("sl", "ls")).isTrue();
+        assertThat(DamerauLevenshtein.distance("sl", "ls")).isEqualTo(1);
+    }
+
+    // === 길이 필터링 테스트 ===
+
+    @Test
+    void cannotBeTypoByLength_shortWord_largeDiff_returnsTrue() {
+        // git (3글자, 허용거리 1) vs docker (6글자)
+        // 길이 차이 3 > 허용거리 1 → 오타일 수 없음
+        assertThat(DamerauLevenshtein.cannotBeTypoByLength("docker", "git")).isTrue();
+    }
+
+    @Test
+    void cannotBeTypoByLength_longWord_smallDiff_returnsFalse() {
+        // docker (6글자, 허용거리 2) vs dokcer (6글자)
+        // 길이 차이 0 <= 허용거리 2 → 오타일 수 있음
+        assertThat(DamerauLevenshtein.cannotBeTypoByLength("dokcer", "docker")).isFalse();
+    }
+
+    @Test
+    void cannotBeTypoByLength_null_returnsTrue() {
+        assertThat(DamerauLevenshtein.cannotBeTypoByLength(null, "git")).isTrue();
+        assertThat(DamerauLevenshtein.cannotBeTypoByLength("gti", null)).isTrue();
+    }
+
+    // === typoDistance 테스트 ===
+
+    @Test
+    void typoDistance_validTypo_returnsDistance() {
+        // gti → git: 거리 1
+        assertThat(DamerauLevenshtein.typoDistance("gti", "git")).isEqualTo(1);
+
+        // dokcer → docker: 거리 2 (transposition of 'ck' to 'kc')
+        // Actually dokcer vs docker: d-o-k-c-e-r vs d-o-c-k-e-r
+        // Position 2: k vs c, Position 3: c vs k → transposition = distance 1
+        int dist = DamerauLevenshtein.typoDistance("dokcer", "docker");
+        assertThat(dist).isGreaterThanOrEqualTo(1);
+        assertThat(dist).isLessThanOrEqualTo(2);
+    }
+
+    @Test
+    void typoDistance_notTypo_returnsNegative() {
+        // cat → git: 거리 3 > 허용거리 1
+        assertThat(DamerauLevenshtein.typoDistance("cat", "git")).isEqualTo(-1);
+    }
+
+    @Test
+    void typoDistance_sameString_returnsNegative() {
+        assertThat(DamerauLevenshtein.typoDistance("git", "git")).isEqualTo(-1);
+    }
+
+    @Test
+    void typoDistance_lengthFilterRejects_returnsNegative() {
+        // docker vs ls: 길이 차이 4 > 허용거리 1
+        assertThat(DamerauLevenshtein.typoDistance("docker", "ls")).isEqualTo(-1);
+    }
 }

@@ -63,13 +63,32 @@ public final class DamerauLevenshtein {
 
     /**
      * 오타 판단을 위한 최대 허용 거리를 반환한다.
-     * 4글자 이하: 거리 1, 5글자 이상: 거리 2
+     * 원래 명령어(intended) 길이 기준:
+     * - 1~4글자: 거리 1
+     * - 5글자 이상: 거리 2
      *
-     * @param wordLength 단어 길이
+     * @param intendedLength 원래 명령어 길이
      * @return 최대 허용 거리
      */
-    public static int maxDistanceForTypo(int wordLength) {
-        return wordLength <= 4 ? 1 : 2;
+    public static int maxDistanceForTypo(int intendedLength) {
+        return intendedLength <= 4 ? 1 : 2;
+    }
+
+    /**
+     * 길이 차이만으로 오타 가능성이 없는지 빠르게 판단한다.
+     * 길이 차이가 허용 거리를 초과하면 거리 계산 없이 false 반환.
+     *
+     * @param typo     오타로 의심되는 단어
+     * @param intended 원래 단어
+     * @return 길이 차이로 인해 오타일 수 없으면 true
+     */
+    public static boolean cannotBeTypoByLength(String typo, String intended) {
+        if (typo == null || intended == null) {
+            return true;
+        }
+        int lenDiff = Math.abs(typo.length() - intended.length());
+        int maxDist = maxDistanceForTypo(intended.length());
+        return lenDiff > maxDist;
     }
 
     /**
@@ -84,9 +103,36 @@ public final class DamerauLevenshtein {
             return false;
         }
 
+        // 길이 필터링: 거리 계산 전에 빠르게 제외
+        if (cannotBeTypoByLength(typo, intended)) {
+            return false;
+        }
+
         int dist = distance(typo, intended);
         int maxDist = maxDistanceForTypo(intended.length());
 
         return dist <= maxDist;
+    }
+
+    /**
+     * 두 단어 사이의 거리를 계산하고, 오타 관계이면 거리를 반환한다.
+     *
+     * @param typo     오타로 의심되는 단어
+     * @param intended 원래 단어
+     * @return 오타이면 거리 (1 또는 2), 아니면 -1
+     */
+    public static int typoDistance(String typo, String intended) {
+        if (typo == null || intended == null || typo.equals(intended)) {
+            return -1;
+        }
+
+        if (cannotBeTypoByLength(typo, intended)) {
+            return -1;
+        }
+
+        int dist = distance(typo, intended);
+        int maxDist = maxDistanceForTypo(intended.length());
+
+        return dist <= maxDist ? dist : -1;
     }
 }
