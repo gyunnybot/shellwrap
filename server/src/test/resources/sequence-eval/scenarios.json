@@ -1,0 +1,93 @@
+{
+  "scenarios" : [ {
+    "description" : "add → commit → push가 잡음 사이에 10회 반복",
+    "name" : "git 기본 흐름",
+    "id" : "scenario-01",
+    "expectedSequences" : [ {
+      "commands" : [ "git add", "git commit", "git push" ],
+      "maxCount" : 12,
+      "minCount" : 8
+    } ]
+  }, {
+    "description" : "build → docker build → push → ssh (4단계) 8회 반복",
+    "name" : "배포 흐름",
+    "id" : "scenario-02",
+    "expectedSequences" : [ {
+      "commands" : [ "./gradlew build", "docker build", "docker push", "ssh" ],
+      "maxCount" : 10,
+      "minCount" : 6
+    } ]
+  }, {
+    "description" : "kubectl get → describe → logs가 옵션만 달라도 같은 묶음",
+    "name" : "옵션만 다름",
+    "id" : "scenario-03",
+    "expectedSequences" : [ {
+      "commands" : [ "kubectl get pods", "kubectl describe pod", "kubectl logs" ],
+      "maxCount" : 14,
+      "minCount" : 10
+    } ]
+  }, {
+    "description" : "30분 간격으로 세션 분리, 각 세션에서 다른 패턴",
+    "name" : "세션 끊김",
+    "id" : "scenario-04",
+    "expectedSequences" : [ {
+      "commands" : [ "npm install", "npm run build", "npm test" ],
+      "maxCount" : 7,
+      "minCount" : 5
+    }, {
+      "commands" : [ "pip install", "python", "pytest" ],
+      "maxCount" : 6,
+      "minCount" : 4
+    } ]
+  }, {
+    "description" : "타임스탬프 없이 git status → diff → add 15회 반복",
+    "name" : "시간 없음",
+    "id" : "scenario-05",
+    "expectedSequences" : [ {
+      "commands" : [ "git status", "git diff", "git add" ],
+      "maxCount" : 17,
+      "minCount" : 13
+    } ]
+  }, {
+    "description" : "무작위 명령만, 반복 패턴 없음",
+    "name" : "반복 없음",
+    "id" : "scenario-06",
+    "expectedSequences" : [ ]
+  }, {
+    "description" : "같은 명령만 연달아 반복 (묶음 아님)",
+    "name" : "단일 명령 반복",
+    "id" : "scenario-07",
+    "expectedSequences" : [ ]
+  }, {
+    "description" : "같은 흐름의 3가지 회전이 섞여서 반복 (합쳐서 최댓값)",
+    "name" : "회전 테스트",
+    "id" : "scenario-08",
+    "expectedSequences" : [ {
+      "commands" : [ "git add", "git commit", "git push" ],
+      "maxCount" : 14,
+      "minCount" : 10
+    } ]
+  }, {
+    "description" : "긴 묶음(4단계) 10번, 짧은 묶음(3단계)은 부분집합으로 제거",
+    "name" : "부분집합",
+    "id" : "scenario-09",
+    "expectedSequences" : [ {
+      "commands" : [ "npm install", "npm run lint", "npm run build", "npm run deploy" ],
+      "maxCount" : 12,
+      "minCount" : 8
+    } ]
+  }, {
+    "description" : "git pull→merge와 docker compose up→logs 두 패턴이 섞임",
+    "name" : "복합",
+    "id" : "scenario-10",
+    "expectedSequences" : [ {
+      "commands" : [ "git pull", "git merge" ],
+      "maxCount" : 10,
+      "minCount" : 6
+    }, {
+      "commands" : [ "docker compose up", "docker compose logs" ],
+      "maxCount" : 10,
+      "minCount" : 6
+    } ]
+  } ]
+}

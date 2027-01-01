@@ -1,0 +1,163 @@
+{
+  "commands" : [ {
+    "normalized" : "head <PATH>"
+  }, {
+    "normalized" : "cd <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "htop"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "cat <PATH>"
+  }, {
+    "normalized" : "touch <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "clear"
+  }, {
+    "normalized" : "df -h"
+  }, {
+    "normalized" : "whoami"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "mkdir -p <PATH>"
+  }, {
+    "normalized" : "cd <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "tail -f <PATH>"
+  }, {
+    "normalized" : "head <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "top"
+  }, {
+    "normalized" : "echo <ARG>"
+  }, {
+    "normalized" : "clear"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "htop"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "cd <PATH>"
+  }, {
+    "normalized" : "echo <ARG>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "mv <PATH> <PATH>"
+  }, {
+    "normalized" : "mv <PATH> <PATH>"
+  }, {
+    "normalized" : "whoami"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "chmod <ARG> <PATH>"
+  }, {
+    "normalized" : "cp <PATH> <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "man <ARG>"
+  }, {
+    "normalized" : "pwd"
+  }, {
+    "normalized" : "echo <ARG>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "ls"
+  }, {
+    "normalized" : "vim <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "touch <PATH>"
+  }, {
+    "normalized" : "ls"
+  }, {
+    "normalized" : "pwd"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  }, {
+    "normalized" : "ls"
+  }, {
+    "normalized" : "wget <ARG>"
+  }, {
+    "normalized" : "vim <PATH>"
+  }, {
+    "normalized" : "git status"
+  }, {
+    "normalized" : "git diff"
+  }, {
+    "normalized" : "git add <PATH>"
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

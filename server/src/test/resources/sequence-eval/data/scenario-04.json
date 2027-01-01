@@ -1,0 +1,170 @@
+{
+  "commands" : [ {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067210
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067220
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067304
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067370
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067401
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067411
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067421
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067464
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067495
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704067559
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067569
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067579
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067625
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067686
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067739
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067749
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067759
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067833
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067897
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704067986
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067996
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068006
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068053
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704068108
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704068169
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704068179
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068189
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068224
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704068305
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704070786
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704070796
+  }, {
+    "normalized" : "pip install <ARG>",
+    "timestamp" : 1704070806
+  }, {
+    "normalized" : "python <PATH>",
+    "timestamp" : 1704070848
+  }, {
+    "normalized" : "pytest",
+    "timestamp" : 1704070892
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704070926
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704070936
+  }, {
+    "normalized" : "pip install <ARG>",
+    "timestamp" : 1704070946
+  }, {
+    "normalized" : "python <PATH>",
+    "timestamp" : 1704070996
+  }, {
+    "normalized" : "pytest",
+    "timestamp" : 1704071031
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704071064
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704071074
+  }, {
+    "normalized" : "pip install <ARG>",
+    "timestamp" : 1704071084
+  }, {
+    "normalized" : "python <PATH>",
+    "timestamp" : 1704071118
+  }, {
+    "normalized" : "pytest",
+    "timestamp" : 1704071168
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704071214
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704071224
+  }, {
+    "normalized" : "pip install <ARG>",
+    "timestamp" : 1704071234
+  }, {
+    "normalized" : "python <PATH>",
+    "timestamp" : 1704071262
+  }, {
+    "normalized" : "pytest",
+    "timestamp" : 1704071282
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704071315
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704071325
+  }, {
+    "normalized" : "pip install <ARG>",
+    "timestamp" : 1704071335
+  }, {
+    "normalized" : "python <PATH>",
+    "timestamp" : 1704071362
+  }, {
+    "normalized" : "pytest",
+    "timestamp" : 1704071413
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

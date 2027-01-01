@@ -1,0 +1,215 @@
+{
+  "commands" : [ {
+    "normalized" : "ls",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067210
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704067237
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067258
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067272
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067291
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067302
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704067325
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704067343
+  }, {
+    "normalized" : "kubectl get pods -o wide",
+    "timestamp" : 1704067367
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067377
+  }, {
+    "normalized" : "kubectl logs -f <ARG>",
+    "timestamp" : 1704067382
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704067394
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704067412
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067428
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067446
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067452
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704067474
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067497
+  }, {
+    "normalized" : "kubectl get pods -n <ARG>",
+    "timestamp" : 1704067531
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067547
+  }, {
+    "normalized" : "kubectl logs <ARG>",
+    "timestamp" : 1704067560
+  }, {
+    "normalized" : "man <ARG>",
+    "timestamp" : 1704067567
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704067601
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067611
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067628
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067650
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067655
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067662
+  }, {
+    "normalized" : "df -h",
+    "timestamp" : 1704067678
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067709
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067735
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067745
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067758
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067765
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067787
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067802
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067817
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067830
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704067844
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067880
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067897
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704067930
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704067945
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704067952
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067957
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067995
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704068018
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704068051
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704068071
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704068083
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704068096
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704068125
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704068144
+  }, {
+    "normalized" : "kubectl get pods --all-namespaces",
+    "timestamp" : 1704068174
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704068190
+  }, {
+    "normalized" : "kubectl logs --tail <ARG> <ARG>",
+    "timestamp" : 1704068200
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704068219
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704068250
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704068270
+  }, {
+    "normalized" : "kubectl get pods -o wide",
+    "timestamp" : 1704068284
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704068294
+  }, {
+    "normalized" : "kubectl logs -f <ARG>",
+    "timestamp" : 1704068300
+  }, {
+    "normalized" : "df -h",
+    "timestamp" : 1704068312
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704068349
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704068365
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704068381
+  }, {
+    "normalized" : "kubectl get pods -o wide",
+    "timestamp" : 1704068406
+  }, {
+    "normalized" : "kubectl describe pod <ARG>",
+    "timestamp" : 1704068428
+  }, {
+    "normalized" : "kubectl logs -f <ARG>",
+    "timestamp" : 1704068451
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

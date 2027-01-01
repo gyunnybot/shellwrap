@@ -1,0 +1,197 @@
+{
+  "commands" : [ {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067210
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067220
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067240
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067260
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704067270
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067280
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704067310
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704067340
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704067350
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067360
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067380
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067400
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704067410
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067420
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704067450
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704067480
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704067490
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067500
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067520
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067540
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704067550
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067560
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704067590
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067620
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067630
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067640
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067660
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067680
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067690
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067700
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704067730
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704067760
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067770
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067780
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067800
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067820
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067830
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067840
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704067870
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067900
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067910
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704067920
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704067940
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067960
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067970
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704067980
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704068010
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068040
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704068050
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704068060
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704068080
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704068100
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704068110
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704068120
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704068150
+  }, {
+    "normalized" : "df -h",
+    "timestamp" : 1704068180
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704068190
+  }, {
+    "normalized" : "git pull",
+    "timestamp" : 1704068200
+  }, {
+    "normalized" : "git merge <ARG>",
+    "timestamp" : 1704068220
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704068240
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704068250
+  }, {
+    "normalized" : "docker compose up -d",
+    "timestamp" : 1704068260
+  }, {
+    "normalized" : "docker compose logs -f <ARG>",
+    "timestamp" : 1704068290
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

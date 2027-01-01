@@ -37,3 +37,19 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// 평가 데이터 생성
+tasks.register('generateSequenceEvalData', JavaExec) {
+	description = '반복 작업 찾기 평가 데이터 생성'
+	group = 'evaluation'
+	mainClass = 'com.gyunnybot.shellwrap_server.eval.SequenceEvalDataGenerator'
+	classpath = sourceSets.test.runtimeClasspath
+}
+
+// 평가 실행
+tasks.register('evalSequence', JavaExec) {
+	description = '반복 작업 찾기 평가 실행'
+	group = 'evaluation'
+	mainClass = 'com.gyunnybot.shellwrap_server.eval.SequenceEvalRunner'
+	classpath = sourceSets.test.runtimeClasspath
+}

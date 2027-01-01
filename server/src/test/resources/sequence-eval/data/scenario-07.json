@@ -1,0 +1,200 @@
+{
+  "commands" : [ {
+    "normalized" : "git status",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067211
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067221
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067233
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067238
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067251
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067258
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067267
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067278
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067287
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067298
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067312
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067325
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067338
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067343
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067355
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067364
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067371
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067381
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704067387
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067393
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704067403
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067413
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067423
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067433
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067443
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067453
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704067463
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067473
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704067483
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067493
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067509
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067535
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067549
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067567
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067592
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067604
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067630
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067658
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067669
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067696
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067725
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067752
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067774
+  }, {
+    "normalized" : "npm test",
+    "timestamp" : 1704067803
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067825
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067835
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067845
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067855
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067865
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067875
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067885
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067895
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067905
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704067915
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067925
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067930
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067935
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067940
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067945
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067950
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067955
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067960
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067965
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704067970
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

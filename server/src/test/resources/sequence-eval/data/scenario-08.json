@@ -1,0 +1,455 @@
+{
+  "commands" : [ {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067210
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067220
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067230
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067240
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067250
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067260
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067270
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067280
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067290
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704067300
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704067310
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067320
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067330
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067340
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067350
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704067360
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067370
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067380
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067390
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067400
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067410
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067420
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067430
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067440
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067450
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067460
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067470
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067480
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067490
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704067500
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067510
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067520
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067530
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067540
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704067550
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704067560
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067570
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067580
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067590
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067600
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067610
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067620
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067630
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067640
+  }, {
+    "normalized" : "cp <PATH> <PATH>",
+    "timestamp" : 1704067650
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704067660
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067670
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067680
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067690
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067700
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704067710
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067720
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067730
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067740
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067750
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067760
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067770
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067780
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067790
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704067800
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067810
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067820
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067830
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067840
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067850
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067860
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067870
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067880
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067890
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067900
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704067910
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067920
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067930
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067940
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704067950
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704067960
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704067970
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704067980
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704067990
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704068000
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704068010
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068020
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068030
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068040
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704068050
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704068060
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068070
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068080
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068090
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704068100
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704068110
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068120
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068130
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068140
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704068150
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704068160
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068170
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068180
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068190
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068200
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704068210
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068220
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068230
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068240
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704068250
+  }, {
+    "normalized" : "cp <PATH> <PATH>",
+    "timestamp" : 1704068260
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068270
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068280
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068290
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704068300
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704068310
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068320
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068330
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068340
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704068350
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704068360
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068370
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068380
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068390
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704068400
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704068410
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068420
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068430
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068440
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704068450
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704068460
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068470
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068480
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068490
+  }, {
+    "normalized" : "cp <PATH> <PATH>",
+    "timestamp" : 1704068500
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704068510
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068520
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068530
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068540
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704068550
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704068560
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068570
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068580
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068590
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704068600
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068610
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068620
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068630
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068640
+  }, {
+    "normalized" : "man <ARG>",
+    "timestamp" : 1704068650
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704068660
+  }, {
+    "normalized" : "git push origin <ARG>",
+    "timestamp" : 1704068670
+  }, {
+    "normalized" : "git add <PATH>",
+    "timestamp" : 1704068680
+  }, {
+    "normalized" : "git commit -m <ARG>",
+    "timestamp" : 1704068690
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

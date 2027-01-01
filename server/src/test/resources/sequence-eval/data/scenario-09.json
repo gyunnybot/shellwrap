@@ -1,0 +1,215 @@
+{
+  "commands" : [ {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704067210
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067220
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067250
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067280
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704067310
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704067340
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704067350
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067360
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067390
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067420
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704067450
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067480
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704067490
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067500
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067530
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067560
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704067590
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067620
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704067630
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067640
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067670
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067700
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704067730
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704067760
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067770
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067780
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067810
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067840
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704067870
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704067900
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704067910
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704067920
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704067950
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704067980
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704068010
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704068040
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704068050
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068060
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068090
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068120
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704068150
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704068180
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704068190
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068200
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068230
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068260
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704068290
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068320
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704068330
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068340
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068370
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068400
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704068430
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704068460
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068470
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068480
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068510
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068540
+  }, {
+    "normalized" : "npm run deploy",
+    "timestamp" : 1704068570
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704068600
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704068610
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068620
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068650
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068680
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704068710
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704068720
+  }, {
+    "normalized" : "npm install",
+    "timestamp" : 1704068730
+  }, {
+    "normalized" : "npm run lint",
+    "timestamp" : 1704068760
+  }, {
+    "normalized" : "npm run build",
+    "timestamp" : 1704068790
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

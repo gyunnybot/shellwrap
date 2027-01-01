@@ -1,0 +1,455 @@
+{
+  "commands" : [ {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704067213
+  }, {
+    "normalized" : "df -h",
+    "timestamp" : 1704067251
+  }, {
+    "normalized" : "npm outdated",
+    "timestamp" : 1704067270
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704067326
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704067388
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067399
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704067457
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704067474
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067528
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704067574
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704067637
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704067682
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704067744
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704067803
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704067814
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704067860
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704067909
+  }, {
+    "normalized" : "cp <PATH> <PATH>",
+    "timestamp" : 1704067948
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704067985
+  }, {
+    "normalized" : "man <ARG>",
+    "timestamp" : 1704068046
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704068097
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704068142
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704068194
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704068229
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704068287
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704068317
+  }, {
+    "normalized" : "git branch",
+    "timestamp" : 1704068331
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704068372
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704068432
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704068454
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704068472
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704068499
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704068557
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704068586
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704068624
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704068692
+  }, {
+    "normalized" : "git log",
+    "timestamp" : 1704068758
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704068784
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704068837
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704068856
+  }, {
+    "normalized" : "docker images",
+    "timestamp" : 1704068885
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704068899
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704068961
+  }, {
+    "normalized" : "man <ARG>",
+    "timestamp" : 1704069004
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704069058
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704069127
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704069181
+  }, {
+    "normalized" : "git branch",
+    "timestamp" : 1704069201
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704069238
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704069257
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704069274
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704069329
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704069348
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704069388
+  }, {
+    "normalized" : "npm outdated",
+    "timestamp" : 1704069457
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704069487
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704069535
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704069587
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704069640
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704069697
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704069737
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704069792
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704069811
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704069852
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704069873
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704069919
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704069929
+  }, {
+    "normalized" : "git log",
+    "timestamp" : 1704069942
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704069958
+  }, {
+    "normalized" : "git branch",
+    "timestamp" : 1704069990
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704070046
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704070073
+  }, {
+    "normalized" : "git status",
+    "timestamp" : 1704070124
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704070169
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704070234
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704070272
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704070319
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704070369
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704070398
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704070409
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704070420
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704070430
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704070451
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704070506
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704070536
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704070550
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704070568
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704070630
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704070671
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704070732
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704070776
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704070799
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704070825
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704070841
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704070861
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704070878
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704070888
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704070907
+  }, {
+    "normalized" : "mv <PATH> <PATH>",
+    "timestamp" : 1704070961
+  }, {
+    "normalized" : "docker images",
+    "timestamp" : 1704070988
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704071004
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704071017
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704071072
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704071120
+  }, {
+    "normalized" : "cp <PATH> <PATH>",
+    "timestamp" : 1704071146
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704071182
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704071234
+  }, {
+    "normalized" : "chmod <ARG> <PATH>",
+    "timestamp" : 1704071273
+  }, {
+    "normalized" : "ls -l",
+    "timestamp" : 1704071315
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704071349
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704071417
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704071464
+  }, {
+    "normalized" : "head <PATH>",
+    "timestamp" : 1704071499
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704071551
+  }, {
+    "normalized" : "npm outdated",
+    "timestamp" : 1704071576
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704071639
+  }, {
+    "normalized" : "docker ps",
+    "timestamp" : 1704071694
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704071721
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704071773
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704071801
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704071840
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704071873
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704071924
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704071974
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704072009
+  }, {
+    "normalized" : "man <ARG>",
+    "timestamp" : 1704072037
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704072067
+  }, {
+    "normalized" : "ps aux",
+    "timestamp" : 1704072133
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704072182
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704072213
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704072279
+  }, {
+    "normalized" : "whoami",
+    "timestamp" : 1704072317
+  }, {
+    "normalized" : "ls",
+    "timestamp" : 1704072347
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704072409
+  }, {
+    "normalized" : "cd ..",
+    "timestamp" : 1704072464
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704072474
+  }, {
+    "normalized" : "touch <PATH>",
+    "timestamp" : 1704072494
+  }, {
+    "normalized" : "wget <ARG>",
+    "timestamp" : 1704072511
+  }, {
+    "normalized" : "du -sh <PATH>",
+    "timestamp" : 1704072550
+  }, {
+    "normalized" : "npm list",
+    "timestamp" : 1704072602
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704072650
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704072707
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704072719
+  }, {
+    "normalized" : "rm <PATH>",
+    "timestamp" : 1704072763
+  }, {
+    "normalized" : "git branch",
+    "timestamp" : 1704072808
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704072830
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704072899
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704072960
+  }, {
+    "normalized" : "df -h",
+    "timestamp" : 1704072999
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

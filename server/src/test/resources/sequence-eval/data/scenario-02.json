@@ -1,0 +1,206 @@
+{
+  "commands" : [ {
+    "normalized" : "cd ..",
+    "timestamp" : 1704067200
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704067313
+  }, {
+    "normalized" : "mkdir -p <PATH>",
+    "timestamp" : 1704067350
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704067415
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704067446
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704067705
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704067965
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704068276
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704068578
+  }, {
+    "normalized" : "code <PATH>",
+    "timestamp" : 1704068628
+  }, {
+    "normalized" : "chown <ARG> <PATH>",
+    "timestamp" : 1704068688
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704068747
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704068851
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704069052
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704069220
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704069386
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704069527
+  }, {
+    "normalized" : "htop",
+    "timestamp" : 1704069579
+  }, {
+    "normalized" : "which <ARG>",
+    "timestamp" : 1704069659
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704069754
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704069796
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704069919
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704070245
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704070483
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704070609
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704070848
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704070932
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704070980
+  }, {
+    "normalized" : "vim <PATH>",
+    "timestamp" : 1704071107
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704071231
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704071274
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704071398
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704071439
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704071582
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704071865
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704072200
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704072541
+  }, {
+    "normalized" : "cd <PATH>",
+    "timestamp" : 1704072684
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704072808
+  }, {
+    "normalized" : "pwd",
+    "timestamp" : 1704072935
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704073031
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704073250
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704073497
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704073767
+  }, {
+    "normalized" : "grep <ARG> <PATH>",
+    "timestamp" : 1704073880
+  }, {
+    "normalized" : "find <PATH> -name <ARG>",
+    "timestamp" : 1704073981
+  }, {
+    "normalized" : "ls -la",
+    "timestamp" : 1704074092
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704074212
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704074447
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704074600
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704074705
+  }, {
+    "normalized" : "tail -f <PATH>",
+    "timestamp" : 1704075046
+  }, {
+    "normalized" : "cd",
+    "timestamp" : 1704075135
+  }, {
+    "normalized" : "top",
+    "timestamp" : 1704075256
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704075286
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704075362
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704075486
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704075793
+  }, {
+    "normalized" : "clear",
+    "timestamp" : 1704075918
+  }, {
+    "normalized" : "echo <ARG>",
+    "timestamp" : 1704075962
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704076023
+  }, {
+    "normalized" : "curl <ARG>",
+    "timestamp" : 1704076119
+  }, {
+    "normalized" : "cat <PATH>",
+    "timestamp" : 1704076231
+  }, {
+    "normalized" : "./gradlew build",
+    "timestamp" : 1704076273
+  }, {
+    "normalized" : "docker build -t <ARG> <PATH>",
+    "timestamp" : 1704076570
+  }, {
+    "normalized" : "docker push <ARG>",
+    "timestamp" : 1704076640
+  }, {
+    "normalized" : "ssh <ARG>",
+    "timestamp" : 1704076766
+  } ],
+  "shell" : "zsh",
+  "timezone" : "Asia/Seoul"
+}

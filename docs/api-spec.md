@@ -191,9 +191,32 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 ```
 
+**분석 중:**
 ```json
 {
   "id": "a8f3k2x9p1m7n4b6",
+  "status": "pending",
+  "createdAt": "2026-12-25T12:00:00Z"
+}
+```
+
+**분석 실패:**
+```json
+{
+  "id": "a8f3k2x9p1m7n4b6",
+  "status": "failed",
+  "error": "분석 중 오류가 발생했어요",
+  "createdAt": "2026-12-25T12:00:00Z"
+}
+```
+
+> **error 필드:** 사용자에게 보여줄 짧은 문구만 담는다. 내부 예외 메시지는 넣지 않는다.
+
+**분석 완료:**
+```json
+{
+  "id": "a8f3k2x9p1m7n4b6",
+  "status": "completed",
   "createdAt": "2026-12-25T12:00:00Z",
   "expiresAt": "2027-01-01T12:00:00Z",
   "shell": "zsh",
@@ -246,6 +269,21 @@ Content-Type: application/json
 }
 ```
 
+### 응답 필드
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `id` | string | 분석 ID |
+| `status` | string | `"pending"` \| `"completed"` \| `"failed"` |
+| `createdAt` | string | 생성 시각 (ISO 8601) |
+| `error` | string | 사용자용 에러 메시지 (failed일 때만) |
+| `expiresAt` | string | 만료 시각 (completed일 때만) |
+| `shell` | string | 셸 종류 (completed일 때만) |
+| `timezone` | string | 사용자 시간대 (completed일 때만) |
+| `cards` | object | 카드별 데이터 (completed일 때만) |
+
+웹 프론트엔드는 `status` 필드로 분기하여 "분석 중...", "분석 실패", 결과 화면을 보여준다.
+
 ### 카드 필드 상세
 
 카드 필드 정의는 `docs/card.md` 참고.
@@ -277,6 +315,8 @@ Content-Type: application/json
 | 상태 코드 | 설명 |
 |-----------|------|
 | 404 | ID를 찾을 수 없음 (만료 포함) |
+
+> **참고:** pending이나 failed 상태는 에러가 아니라 200 OK + status 필드로 응답한다.
 
 ---
 
