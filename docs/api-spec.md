@@ -312,6 +312,11 @@ SHELLWRAP_API_URL=http://localhost:3000 shellwrap upload
 
 - 본문 최대 크기: 10MB
 - 분당 요청 제한: IP당 60회
+- 초과 시: 429 Too Many Requests
+
+> **배포 참고:** 현재는 `getRemoteAddr()`로 클라이언트 IP를 판단한다.
+> Nginx 등 리버스 프록시 뒤에 배포할 때는 `ClientIpExtractor` 클래스에서
+> `X-Forwarded-For` 헤더 처리를 추가해야 한다.
 
 ### 데이터 보관
 

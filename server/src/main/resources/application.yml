@@ -25,3 +25,7 @@ shellwrap:
     stale-minutes: ${QUEUE_STALE_MINUTES:5}
   cleanup:
     interval-ms: ${CLEANUP_INTERVAL_MS:3600000}
+  ratelimit:
+    requests-per-minute: ${RATELIMIT_REQUESTS_PER_MINUTE:60}
+    cleanup-minutes: ${RATELIMIT_CLEANUP_MINUTES:10}
+    cleanup-interval-ms: ${RATELIMIT_CLEANUP_INTERVAL_MS:60000}

@@ -19,3 +19,7 @@ shellwrap:
     stale-minutes: 5
   cleanup:
     interval-ms: 3600000
+  ratelimit:
+    requests-per-minute: 60
+    cleanup-minutes: 10
+    cleanup-interval-ms: 60000
