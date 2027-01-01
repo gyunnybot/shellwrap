@@ -171,4 +171,124 @@ class TypeCardCalculatorTest {
         assertThat(result.typeName()).isEqualTo("에디터 거주자형");
         assertThat(result.category()).isEqualTo("편집기");
     }
+
+    // === 30% 경계 테스트 ===
+
+    @Test
+    void calculate_exactly30Percent_returnsSpecificType() {
+        // git 30, npm 25, docker 25, python 20 → git이 정확히 30%로 최대
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 30,
+                "npm", 25,
+                "docker", 25,
+                "python", 20
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        // git이 30%로 최대이고 30% 이상이므로 Git 장인형
+        assertThat(result.typeName()).isEqualTo("Git 장인형");
+        assertThat(result.ratio()).isEqualTo(30);
+    }
+
+    @Test
+    void calculate_29Percent_returnsAllRounder() {
+        // git 29, npm 29, docker 29, python 13 → 모두 30% 미만
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 29,
+                "npm", 29,
+                "docker", 29,
+                "python", 13
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        assertThat(result.typeName()).isEqualTo("올라운더형");
+    }
+
+    // === 20% 경계 테스트 ===
+
+    @Test
+    void calculate_exactly20PercentCategorized_returnsCard() {
+        // git 20, others 80 → 분류된 명령어가 정확히 20%
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 20,
+                "cat", 40,
+                "echo", 40
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        assertThat(result.typeName()).isEqualTo("Git 장인형");
+    }
+
+    @Test
+    void calculate_19PercentCategorized_returnsNull() {
+        // git 19, others 81 → 분류된 명령어가 19% (20% 미만)
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 19,
+                "cat", 41,
+                "echo", 40
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNull();
+    }
+
+    // === uncategorizedRatio 테스트 ===
+
+    @Test
+    void calculate_includesUncategorizedRatio() {
+        // git 60, others 40 → uncategorizedRatio = 40%
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 60,
+                "cat", 20,
+                "echo", 20
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        assertThat(result.uncategorizedRatio()).isEqualTo(40);
+    }
+
+    @Test
+    void calculate_allCategorized_uncategorizedRatioIsZero() {
+        // 모두 분류된 명령어
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 50,
+                "npm", 30,
+                "docker", 20
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        assertThat(result.uncategorizedRatio()).isEqualTo(0);
+    }
+
+    // === categoryShares 정렬 테스트 ===
+
+    @Test
+    void calculate_categorySharesSortedByCount() {
+        // docker 50%, git 30%, npm 20% 순서로 정렬되어야 함
+        Map<String, Integer> commandCounts = Map.of(
+                "git", 30,
+                "npm", 20,
+                "docker", 50
+        );
+
+        TypeCard result = calculator.calculate(commandCounts);
+
+        assertThat(result).isNotNull();
+        // LinkedHashMap이므로 순서 유지
+        var keys = result.categoryShares().keySet().toArray(new String[0]);
+        assertThat(keys[0]).isEqualTo("컨테이너·인프라"); // 50%
+        assertThat(keys[1]).isEqualTo("버전 관리");       // 30%
+        assertThat(keys[2]).isEqualTo("JavaScript");     // 20%
+    }
 }
