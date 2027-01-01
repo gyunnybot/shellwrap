@@ -1,6 +1,7 @@
 package com.gyunnybot.shellwrap_server.common.exception;
 
 import com.gyunnybot.shellwrap_server.analysis.exception.AnalysisNotFoundException;
+import com.gyunnybot.shellwrap_server.analysis.exception.InvalidDeleteTokenException;
 import com.gyunnybot.shellwrap_server.analysis.exception.UnsupportedNormalizerVersionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +55,17 @@ public class GlobalExceptionHandler {
         body.put("error", "분석 결과를 찾을 수 없습니다");
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    /**
+     * 삭제 권한 없음 (토큰 없거나 틀림).
+     */
+    @ExceptionHandler(InvalidDeleteTokenException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidToken(InvalidDeleteTokenException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("error", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
     /**

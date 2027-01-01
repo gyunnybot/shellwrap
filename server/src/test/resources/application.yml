@@ -17,3 +17,5 @@ shellwrap:
     poll-interval-ms: 100
     batch-size: 10
     stale-minutes: 5
+  cleanup:
+    interval-ms: 3600000

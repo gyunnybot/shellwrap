@@ -5,6 +5,7 @@ import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
 import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
 import com.gyunnybot.shellwrap_server.analysis.service.AnalysisQueueService;
+import com.gyunnybot.shellwrap_server.analysis.support.DeleteTokenGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -36,6 +38,9 @@ class AnalysisControllerTest {
 
     @Autowired
     private AnalysisQueueService queueService;
+
+    @Autowired
+    private DeleteTokenGenerator tokenGenerator;
 
     @BeforeEach
     void setUp() {
@@ -328,6 +333,76 @@ class AnalysisControllerTest {
         mockMvc.perform(get("/api/status/process12345678901"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("pending"));
+    }
+
+    // === 삭제 API 테스트 ===
+
+    @Test
+    void delete_withCorrectToken_returns204AndDataGone() throws Exception {
+        // given
+        String token = "dt_testtoken12345678901234567890123456";
+        String hash = tokenGenerator.hash(token);
+        Analysis analysis = Analysis.create("delete123456789012", hash, "zsh", "Asia/Seoul", 1,
+                new UploadData(null, List.of(), List.of(), null));
+        repository.saveAndFlush(analysis);
+
+        // when
+        mockMvc.perform(delete("/api/result/delete123456789012")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        // then - 상태 조회 시 404
+        mockMvc.perform(get("/api/status/delete123456789012"))
+                .andExpect(status().isNotFound());
+
+        // DB에서도 삭제됨
+        assertThat(repository.findById("delete123456789012")).isEmpty();
+    }
+
+    @Test
+    void delete_withWrongToken_returns403AndDataRemains() throws Exception {
+        // given
+        String correctToken = "dt_correcttoken1234567890123456789012";
+        String wrongToken = "dt_wrongtoken12345678901234567890123";
+        String hash = tokenGenerator.hash(correctToken);
+        Analysis analysis = Analysis.create("delete403test12345", hash, "zsh", "Asia/Seoul", 1,
+                new UploadData(null, List.of(), List.of(), null));
+        repository.saveAndFlush(analysis);
+
+        // when
+        mockMvc.perform(delete("/api/result/delete403test12345")
+                        .header("Authorization", "Bearer " + wrongToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("삭제 권한이 없습니다"));
+
+        // then - 데이터는 남아 있음
+        assertThat(repository.findById("delete403test12345")).isPresent();
+    }
+
+    @Test
+    void delete_withoutToken_returns403AndDataRemains() throws Exception {
+        // given
+        String token = "dt_testtoken12345678901234567890123456";
+        String hash = tokenGenerator.hash(token);
+        Analysis analysis = Analysis.create("deletenotoken1234", hash, "zsh", "Asia/Seoul", 1,
+                new UploadData(null, List.of(), List.of(), null));
+        repository.saveAndFlush(analysis);
+
+        // when - Authorization 헤더 없이 요청
+        mockMvc.perform(delete("/api/result/deletenotoken1234"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("삭제 권한이 없습니다"));
+
+        // then - 데이터는 남아 있음
+        assertThat(repository.findById("deletenotoken1234")).isPresent();
+    }
+
+    @Test
+    void delete_notFoundId_returns404() throws Exception {
+        mockMvc.perform(delete("/api/result/notexist1234567890")
+                        .header("Authorization", "Bearer dt_anytoken"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("분석 결과를 찾을 수 없습니다"));
     }
 
     // === 업로드 → 대기열 처리 → 완료 통합 테스트 ===

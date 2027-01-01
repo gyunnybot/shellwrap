@@ -7,9 +7,12 @@ import com.gyunnybot.shellwrap_server.analysis.dto.StatusResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadRequest;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadResponse;
 import com.gyunnybot.shellwrap_server.analysis.exception.AnalysisNotFoundException;
+import com.gyunnybot.shellwrap_server.analysis.exception.InvalidDeleteTokenException;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
 import com.gyunnybot.shellwrap_server.analysis.support.AnalysisIdGenerator;
 import com.gyunnybot.shellwrap_server.analysis.support.DeleteTokenGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +21,8 @@ import java.time.Instant;
 
 @Service
 public class AnalysisService {
+
+    private static final Logger log = LoggerFactory.getLogger(AnalysisService.class);
 
     private final AnalysisRepository repository;
     private final AnalysisIdGenerator idGenerator;
@@ -96,5 +101,28 @@ public class AnalysisService {
             case FAILED -> StatusResponse.failed(id, analysis.getErrorMessage());
             default -> StatusResponse.pending(id);  // PENDING, PROCESSING
         };
+    }
+
+    /**
+     * 분석 결과를 삭제한다.
+     *
+     * @param id    분석 ID
+     * @param token 삭제 토큰 (Authorization: Bearer 값)
+     * @throws AnalysisNotFoundException   ID가 없을 때
+     * @throws InvalidDeleteTokenException 토큰이 없거나 틀렸을 때
+     */
+    @Transactional
+    public void delete(String id, String token) {
+        Analysis analysis = repository.findById(id)
+                .orElseThrow(() -> new AnalysisNotFoundException(id));
+
+        // 토큰이 없거나 틀리면 403 (토큰 값은 로그에 남기지 않음)
+        if (token == null || !tokenGenerator.verify(token, analysis.getDeleteTokenHash())) {
+            log.warn("분석 삭제 실패: ID={}, 토큰 불일치", id);
+            throw new InvalidDeleteTokenException();
+        }
+
+        repository.delete(analysis);
+        log.info("분석 삭제 완료: ID={}", id);
     }
 }

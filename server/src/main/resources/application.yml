@@ -23,3 +23,5 @@ shellwrap:
     poll-interval-ms: ${QUEUE_POLL_INTERVAL_MS:1000}
     batch-size: ${QUEUE_BATCH_SIZE:10}
     stale-minutes: ${QUEUE_STALE_MINUTES:5}
+  cleanup:
+    interval-ms: ${CLEANUP_INTERVAL_MS:3600000}
