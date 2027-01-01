@@ -1,7 +1,6 @@
 ---
 name: dev-log
 description: 오늘 날짜의 개발 일지를 작성합니다. git log와 작업 내용을 바탕으로 docs/devlog/YYYY-MM-DD.md 파일을 생성합니다.
-disable-model-invocation: true
 ---
 
 # 개발 일지 작성
