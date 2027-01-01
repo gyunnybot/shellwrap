@@ -106,6 +106,13 @@ public class AnalysisService {
 
     /**
      * 분석 결과를 조회한다.
+     * 웹 프론트엔드에서 호출하며, 상태에 따라 다른 응답을 반환한다.
+     *
+     * <ul>
+     *   <li>pending/processing: id, status, createdAt</li>
+     *   <li>failed: id, status, error, createdAt</li>
+     *   <li>completed: id, status, createdAt, expiresAt, shell, timezone, cards</li>
+     * </ul>
      *
      * @param id 분석 ID
      * @return 분석 결과
@@ -121,11 +128,7 @@ public class AnalysisService {
             throw new AnalysisNotFoundException(id);
         }
 
-        // 분석 완료 전에는 접근 불가 (웹에서 "분석 중" 표시)
-        if (analysis.getStatus() != AnalysisStatus.COMPLETED) {
-            throw new AnalysisNotFoundException(id);
-        }
-
+        // 상태에 따라 적절한 응답 반환 (pending, failed, completed)
         return ResultResponse.from(analysis);
     }
 

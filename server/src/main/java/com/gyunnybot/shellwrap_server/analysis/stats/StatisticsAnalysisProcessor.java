@@ -1,5 +1,6 @@
 package com.gyunnybot.shellwrap_server.analysis.stats;
 
+import com.gyunnybot.shellwrap_server.analysis.domain.AliasCandidate;
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
 import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
 import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
@@ -96,14 +97,50 @@ public class StatisticsAnalysisProcessor implements AnalysisProcessor {
         cards.put("sequence", sequences != null && !sequences.isEmpty() ? sequences.get(0) : null);
         cards.put("sequences", sequences); // 전체 목록 (상위 3개)
 
-        // 카드 6: 단축키 (CLI가 계산, 서버는 그대로 저장)
-        cards.put("alias", uploadData.alias());
+        // 카드 6: 단축키 (CLI가 계산, 서버는 검증 후 저장)
+        cards.put("alias", validateAlias(uploadData.alias()));
 
         // 카드 7: 개발자 유형 (조건 미충족 시 null)
         TypeCard type = typeCalculator.calculate(commandCounts);
         cards.put("type", type);
 
         return new ResultData(cards);
+    }
+
+    /**
+     * alias 검증: 유효하지 않으면 null 반환 (업로드는 거부하지 않음)
+     *
+     * <ul>
+     *   <li>suggestedAlias: 영문 소문자+숫자 2~10자</li>
+     *   <li>count, length: 양수</li>
+     *   <li>command: 비어있지 않음</li>
+     * </ul>
+     */
+    private AliasCandidate validateAlias(AliasCandidate alias) {
+        if (alias == null) {
+            return null;
+        }
+
+        // command 검증
+        if (alias.command() == null || alias.command().isBlank()) {
+            return null;
+        }
+
+        // count, length 검증 (양수)
+        if (alias.count() <= 0 || alias.length() <= 0) {
+            return null;
+        }
+
+        // suggestedAlias 검증 (영문 소문자+숫자 2~10자)
+        String suggested = alias.suggestedAlias();
+        if (suggested == null || suggested.length() < 2 || suggested.length() > 10) {
+            return null;
+        }
+        if (!suggested.matches("^[a-z0-9]+$")) {
+            return null;
+        }
+
+        return alias;
     }
 
     /**

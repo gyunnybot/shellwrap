@@ -1,5 +1,6 @@
 package com.gyunnybot.shellwrap_server.analysis.controller;
 
+import com.gyunnybot.shellwrap_server.analysis.domain.AliasCandidate;
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
 import com.gyunnybot.shellwrap_server.analysis.domain.CommandEntry;
 import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
@@ -456,6 +457,279 @@ class AnalysisControllerTest {
                         .header("Authorization", "Bearer dt_anytoken"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("분석 결과를 찾을 수 없습니다"));
+    }
+
+    // === 결과 조회 API 테스트 ===
+
+    @Test
+    void getResult_pendingAnalysis_returnsPendingStatus() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("resultpending12345");
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/result/resultpending12345"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("resultpending12345"))
+                .andExpect(jsonPath("$.status").value("pending"))
+                .andExpect(jsonPath("$.createdAt").exists())
+                .andExpect(jsonPath("$.cards").doesNotExist())
+                .andExpect(jsonPath("$.expiresAt").doesNotExist())
+                .andExpect(jsonPath("$.error").doesNotExist());
+    }
+
+    @Test
+    void getResult_failedAnalysis_returnsFailedWithError() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("resultfailed12345");
+        analysis.startProcessing();
+        analysis.fail("첫 번째");
+        analysis.startProcessing();
+        analysis.fail("두 번째");
+        analysis.startProcessing();
+        analysis.fail("분석 중 오류가 발생했어요");
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/result/resultfailed12345"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("resultfailed12345"))
+                .andExpect(jsonPath("$.status").value("failed"))
+                .andExpect(jsonPath("$.error").value("분석 중 오류가 발생했어요"))
+                .andExpect(jsonPath("$.createdAt").exists())
+                .andExpect(jsonPath("$.cards").doesNotExist());
+    }
+
+    @Test
+    void getResult_completedAnalysis_returnsAllCardFields() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("resultcomplete1234");
+        Map<String, Object> cards = new java.util.HashMap<>();
+        cards.put("intro", Map.of("totalLines", 100, "distinctCommands", 10));
+        cards.put("top5", List.of(Map.of("name", "git", "count", 50, "ratio", 50)));
+        cards.put("busiest", null);
+        cards.put("typo", null);
+        cards.put("sequence", null);
+        cards.put("alias", Map.of("command", "docker compose up", "count", 20, "length", 18, "suggestedAlias", "dcu"));
+        cards.put("type", null);
+        analysis.complete(new ResultData(cards));
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/result/resultcomplete1234"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("resultcomplete1234"))
+                .andExpect(jsonPath("$.status").value("completed"))
+                .andExpect(jsonPath("$.createdAt").exists())
+                .andExpect(jsonPath("$.expiresAt").exists())
+                .andExpect(jsonPath("$.shell").value("zsh"))
+                .andExpect(jsonPath("$.timezone").value("Asia/Seoul"))
+                .andExpect(jsonPath("$.cards.intro.totalLines").value(100))
+                .andExpect(jsonPath("$.cards.top5[0].name").value("git"))
+                .andExpect(jsonPath("$.cards.alias.suggestedAlias").value("dcu"));
+    }
+
+    @Test
+    void getResult_notFoundId_returns404() throws Exception {
+        mockMvc.perform(get("/api/result/notexistresult123"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("분석 결과를 찾을 수 없습니다"));
+    }
+
+    @Test
+    void getResult_completedAnalysis_doesNotContainTokenOrUploadData() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("resultnoleak12345");
+        analysis.complete(new ResultData(Map.of("intro", Map.of("totalLines", 100))));
+        repository.saveAndFlush(analysis);
+
+        // when
+        var result = mockMvc.perform(get("/api/result/resultnoleak12345"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        // then - 응답에 토큰이나 uploadData가 없어야 함
+        String responseBody = result.getResponse().getContentAsString();
+        assertThat(responseBody).doesNotContain("deleteToken");
+        assertThat(responseBody).doesNotContain("deleteTokenHash");
+        assertThat(responseBody).doesNotContain("uploadData");
+        assertThat(responseBody).doesNotContain("upload_data");
+        assertThat(responseBody).doesNotContain("hash123");
+    }
+
+    // === alias 검증 테스트 ===
+
+    @Test
+    void upload_invalidAlias_uploadSucceedsButAliasIsNull() throws Exception {
+        // given - suggestedAlias가 11자 (10자 초과)
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Asia/Seoul",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 100,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "git status", "timestamp": null}],
+                    "alias": {
+                        "command": "docker compose up",
+                        "count": 50,
+                        "length": 20,
+                        "suggestedAlias": "verylongalias"
+                    }
+                }
+                """;
+
+        // when - 업로드
+        var uploadResult = mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isAccepted())
+                .andReturn();
+
+        String id = uploadResult.getResponse().getContentAsString()
+                .split("\"id\":\"")[1].split("\"")[0];
+
+        // 대기열 처리
+        queueService.processQueue();
+
+        // then - 결과에서 alias는 null
+        mockMvc.perform(get("/api/result/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("completed"))
+                .andExpect(jsonPath("$.cards.alias").isEmpty());
+    }
+
+    @Test
+    void upload_invalidAliasWithUppercase_uploadSucceedsButAliasIsNull() throws Exception {
+        // given - suggestedAlias에 대문자 포함
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Asia/Seoul",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 100,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "git status", "timestamp": null}],
+                    "alias": {
+                        "command": "docker compose up",
+                        "count": 50,
+                        "length": 20,
+                        "suggestedAlias": "DCU"
+                    }
+                }
+                """;
+
+        var uploadResult = mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isAccepted())
+                .andReturn();
+
+        String id = uploadResult.getResponse().getContentAsString()
+                .split("\"id\":\"")[1].split("\"")[0];
+
+        queueService.processQueue();
+
+        mockMvc.perform(get("/api/result/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cards.alias").isEmpty());
+    }
+
+    @Test
+    void upload_validAlias_aliasInResult() throws Exception {
+        // given - 유효한 alias
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Asia/Seoul",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 100,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "git status", "timestamp": null}],
+                    "alias": {
+                        "command": "docker compose up",
+                        "count": 50,
+                        "length": 20,
+                        "suggestedAlias": "dcu"
+                    }
+                }
+                """;
+
+        var uploadResult = mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isAccepted())
+                .andReturn();
+
+        String id = uploadResult.getResponse().getContentAsString()
+                .split("\"id\":\"")[1].split("\"")[0];
+
+        queueService.processQueue();
+
+        mockMvc.perform(get("/api/result/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cards.alias.command").value("docker compose up"))
+                .andExpect(jsonPath("$.cards.alias.count").value(50))
+                .andExpect(jsonPath("$.cards.alias.suggestedAlias").value("dcu"));
+    }
+
+    // === CORS 테스트 ===
+
+    @Test
+    void getResult_withAllowedOrigin_returnsCorsHeaders() throws Exception {
+        Analysis analysis = createPendingAnalysis("corstest123456789");
+        analysis.complete(new ResultData(Map.of("intro", Map.of("totalLines", 100))));
+        repository.saveAndFlush(analysis);
+
+        mockMvc.perform(get("/api/result/corstest123456789")
+                        .header("Origin", "http://localhost:3000"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
+    }
+
+    @Test
+    void getResult_withNotAllowedOrigin_noCorsHeaders() throws Exception {
+        Analysis analysis = createPendingAnalysis("corstest2345678901");
+        analysis.complete(new ResultData(Map.of("intro", Map.of("totalLines", 100))));
+        repository.saveAndFlush(analysis);
+
+        // 허용되지 않은 출처에서는 CORS 헤더가 없거나 요청이 차단됨
+        var result = mockMvc.perform(get("/api/result/corstest2345678901")
+                        .header("Origin", "http://evil.com"))
+                .andReturn();
+
+        // CORS 헤더가 없거나, 출처가 일치하지 않아야 함
+        String corsHeader = result.getResponse().getHeader("Access-Control-Allow-Origin");
+        assertThat(corsHeader).satisfiesAnyOf(
+                header -> assertThat(header).isNull(),
+                header -> assertThat(header).isNotEqualTo("http://evil.com")
+        );
+    }
+
+    @Test
+    void getStatus_withAllowedOrigin_returnsCorsHeaders() throws Exception {
+        Analysis analysis = createPendingAnalysis("corsstatustest123");
+        repository.saveAndFlush(analysis);
+
+        mockMvc.perform(get("/api/status/corsstatustest123")
+                        .header("Origin", "http://localhost:3000"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
     }
 
     // === 업로드 → 대기열 처리 → 완료 통합 테스트 ===

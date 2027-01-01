@@ -19,6 +19,7 @@ server:
 shellwrap:
   retain-upload-data: ${RETAIN_UPLOAD_DATA:true}
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
   queue:
     poll-interval-ms: ${QUEUE_POLL_INTERVAL_MS:1000}
     batch-size: ${QUEUE_BATCH_SIZE:10}
