@@ -1,6 +1,10 @@
 package com.gyunnybot.shellwrap_server.analysis.controller;
 
+import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
+import com.gyunnybot.shellwrap_server.analysis.domain.ResultData;
+import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
 import com.gyunnybot.shellwrap_server.analysis.repository.AnalysisRepository;
+import com.gyunnybot.shellwrap_server.analysis.service.AnalysisQueueService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +14,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -25,6 +33,9 @@ class AnalysisControllerTest {
 
     @Autowired
     private AnalysisRepository repository;
+
+    @Autowired
+    private AnalysisQueueService queueService;
 
     @BeforeEach
     void setUp() {
@@ -242,5 +253,126 @@ class AnalysisControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(largeContent.toString()))
                 .andExpect(status().isPayloadTooLarge());
+    }
+
+    // === 상태 조회 테스트 ===
+
+    @Test
+    void getStatus_pendingAnalysis_returnsPending() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("pending123456789012");
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/status/pending123456789012"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("pending123456789012"))
+                .andExpect(jsonPath("$.status").value("pending"))
+                .andExpect(jsonPath("$.url").doesNotExist())
+                .andExpect(jsonPath("$.error").doesNotExist());
+    }
+
+    @Test
+    void getStatus_completedAnalysis_returnsCompletedWithUrl() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("complete1234567890");
+        analysis.complete(new ResultData(Map.of()));
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/status/complete1234567890"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("complete1234567890"))
+                .andExpect(jsonPath("$.status").value("completed"))
+                .andExpect(jsonPath("$.url").value("http://localhost:8080/r/complete1234567890"))
+                .andExpect(jsonPath("$.error").doesNotExist());
+    }
+
+    @Test
+    void getStatus_failedAnalysis_returnsFailedWithError() throws Exception {
+        // given
+        Analysis analysis = createPendingAnalysis("failed123456789012");
+        // 3번 실패시켜서 FAILED로 만듦
+        analysis.startProcessing();
+        analysis.fail("첫 번째 실패");
+        analysis.startProcessing();
+        analysis.fail("두 번째 실패");
+        analysis.startProcessing();
+        analysis.fail("분석 중 오류가 발생했습니다");
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/status/failed123456789012"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("failed123456789012"))
+                .andExpect(jsonPath("$.status").value("failed"))
+                .andExpect(jsonPath("$.error").value("분석 중 오류가 발생했습니다"))
+                .andExpect(jsonPath("$.url").doesNotExist());
+    }
+
+    @Test
+    void getStatus_notFoundId_returns404() throws Exception {
+        mockMvc.perform(get("/api/status/notexist1234567890"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("분석 결과를 찾을 수 없습니다"));
+    }
+
+    @Test
+    void getStatus_processingAnalysis_returnsPending() throws Exception {
+        // given - PROCESSING 상태는 API에서 pending으로 보여야 함
+        Analysis analysis = createPendingAnalysis("process12345678901");
+        analysis.startProcessing();
+        repository.saveAndFlush(analysis);
+
+        // when & then
+        mockMvc.perform(get("/api/status/process12345678901"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("pending"));
+    }
+
+    // === 업로드 → 대기열 처리 → 완료 통합 테스트 ===
+
+    @Test
+    void uploadAndProcess_fullFlow_becomesCompleted() throws Exception {
+        // given - 업로드
+        String requestBody = """
+                {
+                    "shell": "zsh",
+                    "timezone": "Asia/Seoul",
+                    "normalizerVersion": 1,
+                    "summary": {
+                        "totalLines": 100,
+                        "skippedLines": 0,
+                        "timedLines": 0,
+                        "maskedItems": 0,
+                        "maskedByRule": {}
+                    },
+                    "commands": [{"normalized": "git status", "timestamp": null}]
+                }
+                """;
+
+        var uploadResult = mockMvc.perform(post("/api/upload")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isAccepted())
+                .andReturn();
+
+        // ID 추출
+        String responseBody = uploadResult.getResponse().getContentAsString();
+        String id = responseBody.split("\"id\":\"")[1].split("\"")[0];
+
+        // when - 대기열 처리
+        queueService.processQueue();
+
+        // then - 상태 조회 시 completed
+        mockMvc.perform(get("/api/status/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("completed"))
+                .andExpect(jsonPath("$.url", containsString(id)));
+    }
+
+    private Analysis createPendingAnalysis(String id) {
+        UploadData uploadData = new UploadData(null, List.of(), List.of(), null);
+        return Analysis.create(id, "hash123", "zsh", "Asia/Seoul", 1, uploadData);
     }
 }

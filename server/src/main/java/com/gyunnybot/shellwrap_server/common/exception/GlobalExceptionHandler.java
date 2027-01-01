@@ -1,5 +1,6 @@
 package com.gyunnybot.shellwrap_server.common.exception;
 
+import com.gyunnybot.shellwrap_server.analysis.exception.AnalysisNotFoundException;
 import com.gyunnybot.shellwrap_server.analysis.exception.UnsupportedNormalizerVersionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,17 @@ public class GlobalExceptionHandler {
         log.warn("요청 검증 실패: {}", fieldErrors.keySet());
 
         return ResponseEntity.badRequest().body(body);
+    }
+
+    /**
+     * 분석 결과를 찾을 수 없음 (만료 포함).
+     */
+    @ExceptionHandler(AnalysisNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNotFound(AnalysisNotFoundException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("error", "분석 결과를 찾을 수 없습니다");
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     /**

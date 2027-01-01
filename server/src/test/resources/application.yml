@@ -12,3 +12,8 @@ spring:
 
 shellwrap:
   retain-upload-data: true
+  public-base-url: http://localhost:8080
+  queue:
+    poll-interval-ms: 100
+    batch-size: 10
+    stale-minutes: 5
