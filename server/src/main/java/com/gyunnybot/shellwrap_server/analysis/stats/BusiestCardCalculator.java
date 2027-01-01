@@ -62,7 +62,7 @@ public class BusiestCardCalculator {
             }
         }
 
-        return new BusiestCard(busiestWeekday, busiestHour, heatmap);
+        return new BusiestCard(busiestWeekday, busiestHour, heatmap, validTimestamps);
     }
 
     /**
