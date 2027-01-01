@@ -96,9 +96,20 @@ Content-Type: application/json
 
 | 상태 코드 | 설명 |
 |-----------|------|
-| 400 | 잘못된 요청 형식 |
+| 400 | 잘못된 요청 형식 (필수 필드 누락, 잘못된 timezone 등) |
 | 413 | 요청 본문이 너무 큼 (10MB 초과) |
+| 422 | 데이터 부족 (100줄 미만) |
 | 429 | 요청 제한 초과 |
+
+**422 응답 예시:**
+```json
+{
+  "error": "insufficient_data",
+  "totalLines": 42
+}
+```
+
+> **참고:** CLI가 업로드 전에 100줄 미만을 확인하고 업로드하지 않으므로, 정상 CLI에서는 422가 발생하지 않는다. 서버의 안전장치다.
 
 ---
 
@@ -202,7 +213,8 @@ Content-Type: application/json
     "busiest": {
       "weekday": 2,
       "hour": 23,
-      "heatmap": [[0, 5, 12, ...], ...]
+      "heatmap": [[0, 5, 12, ...], ...],
+      "timedLines": 12480
     },
     "typo": {
       "typo": "gti",
@@ -223,12 +235,12 @@ Content-Type: application/json
     "type": {
       "typeName": "Git 장인형",
       "category": "버전 관리",
-      "ratio": 41,
+      "ratio": 64,
       "categoryShares": {
-        "버전 관리": 41,
-        "JavaScript": 23,
-        "기타": 36
-      }
+        "버전 관리": 64,
+        "JavaScript": 36
+      },
+      "uncategorizedRatio": 36
     }
   }
 }

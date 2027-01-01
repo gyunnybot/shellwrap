@@ -192,6 +192,9 @@ function getApiErrorMessage(error: ApiError): string {
       return '요청 형식이 잘못되었어요. CLI를 최신 버전으로 업데이트해 보세요.';
     case 413:
       return '히스토리가 너무 커서 업로드할 수 없어요. 오래된 기록을 정리해 보세요.';
+    case 422:
+      // insufficient_data - CLI가 확인했어야 하지만 서버 안전장치
+      return '기록이 너무 적어요 (최소 100줄 필요). CLI를 최신 버전으로 업데이트해 보세요.';
     case 429:
       return '요청이 너무 많아요. 잠시 후 다시 시도하세요.';
     default:
@@ -289,10 +292,9 @@ export const uploadCommand = new Command('upload')
         shell,
       });
 
-      // 최소 줄 수 확인
+      // 최소 줄 수 확인 (1.6 전체 최소 조건)
       if (historyResult.entries.length < 100) {
-        console.error(`\n기록이 너무 적어요. (${historyResult.entries.length}줄)`);
-        console.error('최소 100줄 이상의 기록이 필요합니다.');
+        console.error(`\n기록이 너무 적어요 (현재 ${historyResult.entries.length}줄, 최소 100줄)`);
         process.exit(1);
       }
 

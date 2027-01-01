@@ -3,6 +3,7 @@ package com.gyunnybot.shellwrap_server.analysis.service;
 import com.gyunnybot.shellwrap_server.analysis.domain.Analysis;
 import com.gyunnybot.shellwrap_server.analysis.domain.AnalysisStatus;
 import com.gyunnybot.shellwrap_server.analysis.domain.UploadData;
+import com.gyunnybot.shellwrap_server.analysis.dto.ResultResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.StatusResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadRequest;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadResponse;
@@ -101,6 +102,31 @@ public class AnalysisService {
             case FAILED -> StatusResponse.failed(id, analysis.getErrorMessage());
             default -> StatusResponse.pending(id);  // PENDING, PROCESSING
         };
+    }
+
+    /**
+     * 분석 결과를 조회한다.
+     *
+     * @param id 분석 ID
+     * @return 분석 결과
+     * @throws AnalysisNotFoundException ID가 없거나 만료됨
+     */
+    @Transactional(readOnly = true)
+    public ResultResponse getResult(String id) {
+        Analysis analysis = repository.findById(id)
+                .orElseThrow(() -> new AnalysisNotFoundException(id));
+
+        // 만료된 결과는 404
+        if (analysis.getExpiresAt().isBefore(Instant.now())) {
+            throw new AnalysisNotFoundException(id);
+        }
+
+        // 분석 완료 전에는 접근 불가 (웹에서 "분석 중" 표시)
+        if (analysis.getStatus() != AnalysisStatus.COMPLETED) {
+            throw new AnalysisNotFoundException(id);
+        }
+
+        return ResultResponse.from(analysis);
     }
 
     /**

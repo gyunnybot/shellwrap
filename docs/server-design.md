@@ -193,7 +193,70 @@ public void cleanupExpired() {
 
 ---
 
-## 미구현 (5-6일차 예정)
+## 카드 계산 구조 (5일차 구현)
 
-- `GET /api/result/:id`: 분석 결과 조회 (웹 프론트엔드용)
-- 실제 통계 계산 (현재는 PlaceholderAnalysisProcessor가 빈 카드 반환)
+### 계산기 구조
+
+각 카드는 독립된 계산기 클래스로 구현한다. 공통 인터페이스는 쓰지 않고, 각 계산기가 필요한 파라미터만 받는다.
+
+```
+StatisticsAnalysisProcessor
+  ├── IntroCardCalculator      → IntroCard
+  ├── Top5CardCalculator       → Top5Card
+  ├── BusiestCardCalculator    → BusiestCard
+  ├── TypoCardCalculator       → TypoCard
+  ├── TypeCardCalculator       → TypeCard
+  └── SequenceCardCalculator   → (6일차 구현)
+```
+
+### 계산 흐름
+
+```
+1. AnalysisQueueService.processQueue()
+   └─ AnalysisProcessor.process(analysis)
+      └─ StatisticsAnalysisProcessor
+         ├─ 100줄 미만 검사 → insufficient_data
+         ├─ commandCounts 계산 (여러 카드에서 재사용)
+         ├─ 각 카드 계산기 호출
+         └─ ResultData 생성
+```
+
+### 카드별 표시 조건
+
+| 카드 | 조건 | 미충족 시 |
+|------|------|-----------|
+| 1. intro | 항상 표시 | - |
+| 2. top5 | 항상 표시 | - |
+| 3. busiest | timedLines >= 50 | null |
+| 4. typo | typoCount >= 3, intended가 typo의 10배 이상 | null |
+| 5. sequence | repeatCount >= 5 | null (6일차 구현) |
+| 6. alias | CLI가 계산, 서버는 그대로 저장 | null |
+| 7. type | 분류된 명령어 20% 이상 | null |
+
+### 설계 결정
+
+**공통 인터페이스를 두지 않는 이유:**
+- 각 카드의 입력 파라미터가 다름 (commands, commandCounts, notInstalled 등)
+- 반환 타입도 다름 (IntroCard, Top5Card 등)
+- 강제로 맞추면 불필요한 wrapper가 필요
+
+**commandCounts를 미리 계산하는 이유:**
+- Top5, Typo, Type 세 카드가 같은 데이터를 사용
+- O(n) 순회를 한 번만 수행
+
+**오타 거리 계산 (Damerau-Levenshtein):**
+- intended(원래 명령어) 길이 기준으로 허용 거리 결정
+- 1~4글자: 거리 1까지 허용
+- 5글자 이상: 거리 2까지 허용
+- 필터 순서: 길이 차이 → 거리 계산 (비용이 큰 연산 뒤로)
+
+**개발자 유형 비율 계산:**
+- 분모: 분류된 명령어만 (기타 제외)
+- 30% 이상이면 특정 유형, 미만이면 올라운더형
+- categoryShares는 횟수 내림차순 정렬
+
+---
+
+## 미구현 (6일차 예정)
+
+- 카드 5 (반복의 아이콘): SequenceCardCalculator

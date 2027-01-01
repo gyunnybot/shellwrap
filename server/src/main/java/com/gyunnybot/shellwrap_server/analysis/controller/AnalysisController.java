@@ -1,5 +1,6 @@
 package com.gyunnybot.shellwrap_server.analysis.controller;
 
+import com.gyunnybot.shellwrap_server.analysis.dto.ResultResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.StatusResponse;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadRequest;
 import com.gyunnybot.shellwrap_server.analysis.dto.UploadResponse;
@@ -57,6 +58,12 @@ public class AnalysisController {
     @GetMapping("/status/{id}")
     public ResponseEntity<StatusResponse> getStatus(@PathVariable String id) {
         StatusResponse response = analysisService.getStatus(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/result/{id}")
+    public ResponseEntity<ResultResponse> getResult(@PathVariable String id) {
+        ResultResponse response = analysisService.getResult(id);
         return ResponseEntity.ok(response);
     }
 
