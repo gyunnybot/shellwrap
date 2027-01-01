@@ -8,6 +8,7 @@ import com.gyunnybot.shellwrap_server.analysis.service.AnalysisException;
 import com.gyunnybot.shellwrap_server.analysis.service.AnalysisProcessor;
 import com.gyunnybot.shellwrap_server.analysis.stats.card.BusiestCard;
 import com.gyunnybot.shellwrap_server.analysis.stats.card.IntroCard;
+import com.gyunnybot.shellwrap_server.analysis.stats.card.SequenceCard;
 import com.gyunnybot.shellwrap_server.analysis.stats.card.Top5Card;
 import com.gyunnybot.shellwrap_server.analysis.stats.card.TypoCard;
 import com.gyunnybot.shellwrap_server.analysis.stats.card.TypeCard;
@@ -37,6 +38,7 @@ public class StatisticsAnalysisProcessor implements AnalysisProcessor {
     private final BusiestCardCalculator busiestCalculator = new BusiestCardCalculator();
     private final TypoCardCalculator typoCalculator = new TypoCardCalculator();
     private final TypeCardCalculator typeCalculator = new TypeCardCalculator();
+    private final SequenceCardCalculator sequenceCalculator = new SequenceCardCalculator();
 
     @Override
     public ResultData process(Analysis analysis) throws AnalysisException {
@@ -88,8 +90,11 @@ public class StatisticsAnalysisProcessor implements AnalysisProcessor {
         TypoCard typo = typoCalculator.calculate(commandCounts, notInstalled);
         cards.put("typo", typo);
 
-        // 카드 5: 반복 (6일차 구현 예정)
-        cards.put("sequence", null);
+        // 카드 5: 반복 (조건 미충족 시 null)
+        List<SequenceCard> sequences = sequenceCalculator.calculate(commands, analysis.getTimezone());
+        // 첫 번째 묶음만 저장 (카드 표시용), 나머지는 목록용
+        cards.put("sequence", sequences != null && !sequences.isEmpty() ? sequences.get(0) : null);
+        cards.put("sequences", sequences); // 전체 목록 (상위 3개)
 
         // 카드 6: 단축키 (CLI가 계산, 서버는 그대로 저장)
         cards.put("alias", uploadData.alias());
@@ -112,6 +117,7 @@ public class StatisticsAnalysisProcessor implements AnalysisProcessor {
         cards.put("busiest", null);
         cards.put("typo", null);
         cards.put("sequence", null);
+        cards.put("sequences", null);
         cards.put("alias", null);
         cards.put("type", null);
         cards.put("_insufficient", true);

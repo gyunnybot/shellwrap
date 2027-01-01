@@ -53,3 +53,15 @@ tasks.register('evalSequence', JavaExec) {
 	mainClass = 'com.gyunnybot.shellwrap_server.eval.SequenceEvalRunner'
 	classpath = sourceSets.test.runtimeClasspath
 }
+
+// 전체 분석 벤치마크 (CI와 분리)
+tasks.register('benchmarkFullAnalysis', JavaExec) {
+	description = '전체 카드 분석 성능 벤치마크 (1만/5만/10만 줄)'
+	group = 'benchmark'
+	mainClass = 'com.gyunnybot.shellwrap_server.eval.FullAnalysisBenchmark'
+	classpath = sourceSets.test.runtimeClasspath
+	// 메모리 제한 테스트: ./gradlew benchmarkFullAnalysis -PjvmArgs="-Xmx512m"
+	if (project.hasProperty('jvmArgs')) {
+		jvmArgs project.jvmArgs.split(' ')
+	}
+}
