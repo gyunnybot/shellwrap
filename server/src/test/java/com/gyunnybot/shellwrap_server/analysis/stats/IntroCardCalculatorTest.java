@@ -16,20 +16,22 @@ class IntroCardCalculatorTest {
 
     @Test
     void calculate_withTimestamps_returnsAllFields() {
-        // 2024-12-23, 2024-12-24, 2024-12-25 timestamps
+        // 2024-12-23 00:00 KST = 2024-12-22 15:00 UTC = 1734879600
+        // 2024-12-24 00:00 KST = 2024-12-23 15:00 UTC = 1734966000
+        // 2024-12-25 00:00 KST = 2024-12-24 15:00 UTC = 1735052400
         List<CommandEntry> commands = List.of(
-                new CommandEntry("git status", 1734919200L),  // 2024-12-23 KST
-                new CommandEntry("git commit -m <ARG>", 1735005600L),  // 2024-12-24 KST
-                new CommandEntry("npm install", 1735092000L)   // 2024-12-25 KST
+                new CommandEntry("git status", 1734879600L),      // 2024-12-23 KST
+                new CommandEntry("git commit -m <ARG>", 1734966000L),  // 2024-12-24 KST
+                new CommandEntry("npm install", 1735052400L)      // 2024-12-25 KST
         );
 
         IntroCard result = calculator.calculate(commands, 100, SEOUL);
 
         assertThat(result.totalLines()).isEqualTo(100);
         assertThat(result.distinctCommands()).isEqualTo(2); // git, npm
+        assertThat(result.firstDate()).isEqualTo("2024-12-23");
+        assertThat(result.lastDate()).isEqualTo("2024-12-25");
         assertThat(result.activeDays()).isEqualTo(3);
-        assertThat(result.firstDate()).isNotNull();
-        assertThat(result.lastDate()).isNotNull();
     }
 
     @Test
@@ -49,15 +51,18 @@ class IntroCardCalculatorTest {
 
     @Test
     void calculate_mixedTimestamps_countsOnlyValid() {
+        // 2024-12-25 00:00 KST = 1735052400
         List<CommandEntry> commands = List.of(
-                new CommandEntry("git status", 1735092000L),  // valid
+                new CommandEntry("git status", 1735052400L),  // valid
                 new CommandEntry("npm install", null),         // no timestamp
-                new CommandEntry("cd <PATH>", 1735092000L)    // valid, same day
+                new CommandEntry("cd <PATH>", 1735052400L)    // valid, same day
         );
 
         IntroCard result = calculator.calculate(commands, 100, SEOUL);
 
         assertThat(result.activeDays()).isEqualTo(1); // same day
+        assertThat(result.firstDate()).isEqualTo("2024-12-25");
+        assertThat(result.lastDate()).isEqualTo("2024-12-25");
     }
 
     @Test
